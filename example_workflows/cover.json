@@ -87,7 +87,7 @@
    ],
    "title": "Caption",
    "widgets_values": [
-    "Acoustic folk pop, fingerpicked guitar, soft female vocal, warm mix"
+    "Acoustic folk pop, fingerpicked guitar, soft female vocal, layered harmonies, warm intimate mix, morning light mood"
    ],
    "widgets_values_named": {
     "value": "Acoustic folk pop, fingerpicked guitar, soft female vocal, warm mix"
@@ -880,12 +880,12 @@
     }
    ],
    "widgets_values": [
-    "audio/cover/cover_version",
+    "acemusic/cover",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/cover",
+    "filename_prefix": "acemusic/cover",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -911,7 +911,7 @@
    "title": "Cover",
    "properties": {},
    "widgets_values": [
-    "# Cover\n\n**Goal:** keep the melody and chords of a reference song, replace everything else - style, instruments, voice, words.\n\n**You set:** the reference song in Load Audio, the NEW Caption and Lyrics, Duration (or turn on auto_duration in Cover Prep to take it from the score), Seed.\n\n**Flow:** SheetSage2 transcribes the reference -> Cover Prep builds a plan locked to the score's tempo/key/metre (lock_metas) -> Generate Music follows the score -> KSampler -> decode.\n\n**Expected output:** a cover version of your song in the new style (`audio/cover/cover_version`), same length and melody, new arrangement and voice.\n\n**Precision levers:** SheetSage2 mode `full` (melody + chords, strictest) vs `melody` (looser), Score Tools in between, lock_metas on/off."
+    "# Cover\n\n**Goal:** keep the melody and chords of a reference song, replace everything else - style, instruments, voice, words.\n\n**You set:** the reference song in Load Audio, the NEW Caption and Lyrics, Duration (or turn on auto_duration in Cover Prep to take it from the score), Seed.\n\n**Flow:** SheetSage2 transcribes the reference -> Cover Prep builds a plan locked to the score's tempo/key/metre (lock_metas) -> Generate Music follows the score -> KSampler -> decode.\n\n**Expected output:** a cover version of your song in the new style (`acemusic/cover/cover_version`), same length and melody, new arrangement and voice.\n\n**Precision levers:** SheetSage2 mode `full` (melody + chords, strictest) vs `melody` (looser), Score Tools in between, lock_metas on/off."
    ],
    "color": "#222",
    "bgcolor": "#000"

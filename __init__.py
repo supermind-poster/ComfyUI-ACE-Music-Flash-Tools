@@ -1,13 +1,17 @@
 """ComfyUI-ACE-Flash-Tools: extra nodes for ACE Music v1 Flash."""
+from .nodes.accompaniment import AceFlashAccompaniment
 from .nodes.audio_mix import AceFlashAudioMix
 from .nodes.audio_trim import AceFlashAudioTrim
+from .nodes.duck_mix import AceFlashDuckMix
 from .nodes.cover import AceFlashCoverPrep
 from .nodes.hum_continue import AceFlashHumContinue
 from .nodes.latent_mashup import AceFlashLatentMashup
 from .nodes.mashup import AceFlashMashup
 from .nodes.plan_lock import AceFlashPlanLock
+from .nodes.qwen_asr import AceFlashQwen3ASRLoader, AceFlashQwen3ASRTranscribe
 from .nodes.relyric import AceFlashReplaceLyrics
 from .nodes.retake import AceFlashRetake
+from .nodes.segment_planner import AceFlashSegmentPlanner
 from .nodes.score_tools import AceFlashScoreTools
 from .nodes.token_edit import AceFlashTokenEdit
 
@@ -23,6 +27,11 @@ NODE_CLASS_MAPPINGS = {
     "AceFlashTokenEdit": AceFlashTokenEdit,
     "AceFlashLatentMashup": AceFlashLatentMashup,
     "AceFlashAudioMix": AceFlashAudioMix,
+    "AceFlashDuckMix": AceFlashDuckMix,
+    "AceFlashAccompaniment": AceFlashAccompaniment,
+    "AceFlashSegmentPlanner": AceFlashSegmentPlanner,
+    "AceFlashQwen3ASRLoader": AceFlashQwen3ASRLoader,
+    "AceFlashQwen3ASRTranscribe": AceFlashQwen3ASRTranscribe,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "AceFlashHumContinue": "ACE Music Flash Continue Hum",
@@ -36,4 +45,9 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "AceFlashTokenEdit": "ACE Music Flash Edit Tokens (Retake/Section)",
     "AceFlashLatentMashup": "ACE Music Flash Mashup Latents",
     "AceFlashAudioMix": "ACE Music Flash Mix Two Audios",
+    "AceFlashDuckMix": "ACE Music Flash Duck Mix (voice sidechain)",
+    "AceFlashAccompaniment": "ACE Music Flash Accompaniment (chunked backing)",
+    "AceFlashSegmentPlanner": "ACE Music Flash Segment Planner (LLM mood segmentation)",
+    "AceFlashQwen3ASRLoader": "ACE Music Flash Qwen3-ASR Loader",
+    "AceFlashQwen3ASRTranscribe": "ACE Music Flash Qwen3-ASR Transcribe",
 }

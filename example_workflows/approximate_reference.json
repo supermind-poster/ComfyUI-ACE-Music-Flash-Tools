@@ -1121,12 +1121,12 @@
     }
    ],
    "widgets_values": [
-    "audio/approximate_reference/reference_render",
+    "acemusic/approximate_reference/reference_render",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/hum_to_song",
+    "filename_prefix": "acemusic/approximate_reference/reference_render",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1570,12 +1570,12 @@
     }
    ],
    "widgets_values": [
-    "audio/approximate_reference/result",
+    "acemusic/approximate_reference/result",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/hum_to_song",
+    "filename_prefix": "acemusic/approximate_reference/result",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1601,7 +1601,7 @@
    "title": "Approximate Reference (SDEdit)",
    "properties": {},
    "widgets_values": [
-    "# Approximate Reference (SDEdit)\n\n**Goal:** generate a NEW song that loosely follows a reference - its structure and timbre skeleton, not an exact copy.\n\n**You set:** reference audio + its Caption/Lyrics (left branch), the target song's Caption/Lyrics (right branch), Duration, Seed, and the second KSampler's `denoise` - THE precision lever: ~0.35 stays close to the reference render, 0.55 is a loose interpretation, 0.8 is barely related. Both branches must use the same Duration.\n\n**Flow:** reference -> SheetSage2 score -> Plan Lock (locks OFF: free tempo/key) -> Generate -> KSampler 1 renders the reference latent (also saved under `audio/approximate_reference/reference_render`) -> KSampler 2 denoises that latent at partial strength under the new song's conditioning -> decode.\n\n**Expected output:** two files: the reference render and the approximate new song (`audio/approximate_reference/result`)."
+    "# Approximate Reference (SDEdit)\n\n**Goal:** generate a NEW song that loosely follows a reference - its structure and timbre skeleton, not an exact copy.\n\n**You set:** reference audio + its Caption/Lyrics (left branch), the target song's Caption/Lyrics (right branch), Duration, Seed, and the second KSampler's `denoise` - THE precision lever: ~0.35 stays close to the reference render, 0.55 is a loose interpretation, 0.8 is barely related. Both branches must use the same Duration.\n\n**Flow:** reference -> SheetSage2 score -> Plan Lock (locks OFF: free tempo/key) -> Generate -> KSampler 1 renders the reference latent (also saved under `acemusic/approximate_reference/reference_render`) -> KSampler 2 denoises that latent at partial strength under the new song's conditioning -> decode.\n\n**Expected output:** two files: the reference render and the approximate new song (`acemusic/approximate_reference/result`)."
    ],
    "color": "#222",
    "bgcolor": "#000"

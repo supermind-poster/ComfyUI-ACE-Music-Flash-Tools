@@ -1150,12 +1150,12 @@
     }
    ],
    "widgets_values": [
-    "audio/mashup/result",
+    "acemusic/mashup/result",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/hum_to_song",
+    "filename_prefix": "acemusic/mashup/result",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1181,7 +1181,7 @@
    "title": "Mashup (conditioning level)",
    "properties": {},
    "widgets_values": [
-    "# Mashup (conditioning level)\n\n**Goal:** fuse two completely different songs into one generation.\n\n**You set:** two Caption/Lyrics pairs (top: song A, bottom: song B), Duration, two seeds, and the Mashup node settings. Default here: `splice_at_fraction` 0.5 with blended prompts - the first half follows song A's tokens, the second half song B's.\n\n**Mashup modes:** codes_from_first/second (one song's tokens in the other's style - note the tokens dominate, the style barely shows), blend_prompts (interpolated style, still the first song's music), splice_at_fraction (A then B at the cut), alternate_sections (blocks of `section_seconds` alternate A/B). `prompt_source` picks whose prompt/lyrics DiT hears in splice/alternate modes.\n\n**Expected output:** one hybrid song (`audio/mashup/result`). For a smoother morph use latent_mashup.json instead."
+    "# Mashup (conditioning level)\n\n**Goal:** fuse two completely different songs into one generation.\n\n**You set:** two Caption/Lyrics pairs (top: song A, bottom: song B), Duration, two seeds, and the Mashup node settings. Default here: `splice_at_fraction` 0.5 with blended prompts - the first half follows song A's tokens, the second half song B's.\n\n**Mashup modes:** codes_from_first/second (one song's tokens in the other's style - note the tokens dominate, the style barely shows), blend_prompts (interpolated style, still the first song's music), splice_at_fraction (A then B at the cut), alternate_sections (blocks of `section_seconds` alternate A/B). `prompt_source` picks whose prompt/lyrics DiT hears in splice/alternate modes.\n\n**Expected output:** one hybrid song (`acemusic/mashup/result`). For a smoother morph use latent_mashup.json instead."
    ],
    "color": "#222",
    "bgcolor": "#000"

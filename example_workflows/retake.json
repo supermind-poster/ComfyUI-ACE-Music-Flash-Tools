@@ -829,12 +829,12 @@
     }
    ],
    "widgets_values": [
-    "audio/retake/original",
+    "acemusic/retake/original",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/original",
+    "filename_prefix": "acemusic/retake/original",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1074,12 +1074,12 @@
     }
    ],
    "widgets_values": [
-    "audio/retake/retake",
+    "acemusic/retake/retake",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/retake",
+    "filename_prefix": "acemusic/retake/retake",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1105,7 +1105,7 @@
    "title": "Retake (rewrite the ending)",
    "properties": {},
    "widgets_values": [
-    "# Retake (rewrite the ending)\n\n**Goal:** keep the beginning of a generated song and write the rest again.\n\n**You set:** Caption, Lyrics, Duration, Seed (this is the song's identity - do not change it between runs), `keep_seconds` in the Retake node (how much to preserve, token-exact), and `retake_seed` (the new ending; change only this to try other endings).\n\n**Flow:** Generate ABC + Generate Music make the original -> Retake forces the first keep_seconds of music tokens and lets the LM continue with the new seed -> both versions are rendered and saved.\n\n**Expected output:** `audio/retake/original` and `audio/retake/retake`. The beginning is token-identical; DiT re-renders it, so it should sound the same but may breathe slightly."
+    "# Retake (rewrite the ending)\n\n**Goal:** keep the beginning of a generated song and write the rest again.\n\n**You set:** Caption, Lyrics, Duration, Seed (this is the song's identity - do not change it between runs), `keep_seconds` in the Retake node (how much to preserve, token-exact), and `retake_seed` (the new ending; change only this to try other endings).\n\n**Flow:** Generate ABC + Generate Music make the original -> Retake forces the first keep_seconds of music tokens and lets the LM continue with the new seed -> both versions are rendered and saved.\n\n**Expected output:** `acemusic/retake/original` and `acemusic/retake/retake`. The beginning is token-identical; DiT re-renders it, so it should sound the same but may breathe slightly."
    ],
    "color": "#222",
    "bgcolor": "#000"

@@ -36,6 +36,7 @@ musically wrong results. Treat them as experiments, not features:
 - Mashup Latents / `latent_mashup.json`
 - Approximate Reference (SDEdit) / `approximate_reference.json`
 - Mix Two Audios / `two_audio_mix.json`
+- Accompaniment (chunked backing under a voice track) / `accompaniment.json`, Duck Mix
 
 The utility nodes used inside the reliable workflows (Trim Reference Audio,
 Score Tools, Plan Lock, Cover Prep, Continue Hum) are exercised by those
@@ -69,6 +70,11 @@ All in the `model/conditioning/ace` category except audio utilities
 | ACE Music Flash Mashup Conditioning | Conditioning-level mashups: swap codes↔style, blend prompts, splice tokens at a fraction, or alternate A/B sections | `conditioning`, `seconds` |
 | ACE Music Flash Mashup Latents | Blend or crossfade two rendered latents before decoding | `latent` |
 | ACE Music Flash Mix Two Audios | Mix or crossfade two finished audio files directly, gains in dB, no model involved | `audio`, `seconds` |
+| ACE Music Flash Duck Mix (voice sidechain) | Duck music under a voice track: music gain follows the smoothed voice envelope and drops under speech | `audio`, `seconds` |
+| ACE Music Flash Accompaniment (chunked backing) | Score a voice/premix track with generated instrumental backing per mood chunk (`end;bpm;caption` segments), crossfaded and duck-mixed under the untouched voice; optional `unify_second_pass` re-renders the whole backing in one SDEdit-style pass (whole-scene plan or concatenated per-chunk conditioning with crossfaded latent joins) to remove joins | `audio`, `seconds`, `backing` |
+| ACE Music Flash Segment Planner (LLM mood segmentation) | Transcribe + word-align the voice (Qwen3-ASR), then a text LLM (Qwen3.5-9B) splits the timestamped transcript into mood segments in Accompaniment format | `segments`, `transcript` |
+| ACE Music Flash Qwen3-ASR Loader | Load converted Qwen3-ASR / forced-aligner safetensors from `models/asr` via the bundled `qwen3_asr/` engine (same files/type as Drama3-Studio's loader) | `model` |
+| ACE Music Flash Qwen3-ASR Transcribe | Speech-to-text with Qwen3-ASR, 30 languages + 22 Chinese dialects, batch-aware | `text`, `language` |
 | ACE Music Flash Edit Tokens (Retake/Section) | Token-level editing: exact kept prefix, new continuation (retake to the end, or replace a middle section and splice the suffix back) | `conditioning`, `seconds` |
 | ACE Music Flash Retake | Compatibility alias of Edit Tokens in retake-to-end mode; old workflows keep working | `conditioning`, `seconds` |
 
@@ -114,6 +120,8 @@ cfg 1) → VAEDecodeAudio → SaveAudioAdvanced.
 |---|---|---|
 | `ace_music_v1_flash_*.safetensors` (int8_convrot or bf16) | `models/checkpoints/` | everything |
 | `sheetsage2.safetensors` | `models/audio_encoders/` | hum and covers |
+| `qwen3_asr_1.7b_bf16.safetensors` | `models/asr/` | Segment Planner, Qwen3-ASR nodes (converted ASR file; same files Drama3-Studio uses) |
+| `qwen3_forced_aligner_0.6b_bf16.safetensors` | `models/asr/` | Segment Planner word timestamps (optional) |
 
 A BF16 checkpoint can be built from the original `lm/ dit/ decoder/` release folder
 with the converter script (`convert_ace_flash_to_comfy.py`) shipped with the weights.

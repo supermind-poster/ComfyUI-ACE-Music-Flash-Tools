@@ -1292,12 +1292,12 @@
     }
    ],
    "widgets_values": [
-    "audio/latent_mashup/result",
+    "acemusic/latent_mashup/result",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/hum_to_song",
+    "filename_prefix": "acemusic/latent_mashup/result",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1323,7 +1323,7 @@
    "title": "Latent Mashup",
    "properties": {},
    "widgets_values": [
-    "# Latent Mashup\n\n**Goal:** morph between two rendered songs inside the diffusion latent, then decode once.\n\n**You set:** two Caption/Lyrics pairs, one shared Duration (both branches must match), two seeds, and the Mashup Latents node: `blend` with weight 0..1 (0 = A, 1 = B), or a crossfade A->B / B->A / equal-power across the whole song.\n\n**Flow:** both songs are generated and sampled to latents (KSampler outputs are tapped, not decoded) -> latents are cropped to the shorter length and mixed -> VAEDecodeAudio renders the hybrid.\n\n**Expected output:** one song (`audio/latent_mashup/result`) that morphs between the two styles/arrangements. A 50/50 blend can sound ghostly - listen and adjust the weight."
+    "# Latent Mashup\n\n**Goal:** morph between two rendered songs inside the diffusion latent, then decode once.\n\n**You set:** two Caption/Lyrics pairs, one shared Duration (both branches must match), two seeds, and the Mashup Latents node: `blend` with weight 0..1 (0 = A, 1 = B), or a crossfade A->B / B->A / equal-power across the whole song.\n\n**Flow:** both songs are generated and sampled to latents (KSampler outputs are tapped, not decoded) -> latents are cropped to the shorter length and mixed -> VAEDecodeAudio renders the hybrid.\n\n**Expected output:** one song (`acemusic/latent_mashup/result`) that morphs between the two styles/arrangements. A 50/50 blend can sound ghostly - listen and adjust the weight."
    ],
    "color": "#222",
    "bgcolor": "#000"

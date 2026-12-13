@@ -911,12 +911,12 @@
     }
    ],
    "widgets_values": [
-    "audio/section_replace/original",
+    "acemusic/section_replace/original",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/hum_to_song",
+    "filename_prefix": "acemusic/section_replace/original",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1156,12 +1156,12 @@
     }
    ],
    "widgets_values": [
-    "audio/section_replace/replaced_section",
+    "acemusic/section_replace/replaced_section",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/hum_to_song",
+    "filename_prefix": "acemusic/section_replace/replaced_section",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1187,7 +1187,7 @@
    "title": "Replace a Section",
    "properties": {},
    "widgets_values": [
-    "# Replace a Section\n\n**Goal:** rewrite one section of a song (e.g. a chorus) while keeping the rest token-identical.\n\n**You set:** Caption, Lyrics, Duration, Seed (fixed identity), and in Edit Tokens: `start_seconds` / `end_seconds` (the replaced span; end <= start means \"to the end\", like a retake) and `edit_seed` for the new material. Plan and ABC are wired from Generate ABC so the replacement fits the song.\n\n**Flow:** the song is generated once -> Edit Tokens keeps tokens before start, generates the span with the new seed, splices the original suffix back -> both versions are rendered and saved.\n\n**Expected output:** `audio/section_replace/original` and `audio/section_replace/replaced_section`. The join is a hard token cut - pick boundaries at section changes (verse/chorus) for musical joins."
+    "# Replace a Section\n\n**Goal:** rewrite one section of a song (e.g. a chorus) while keeping the rest token-identical.\n\n**You set:** Caption, Lyrics, Duration, Seed (fixed identity), and in Edit Tokens: `start_seconds` / `end_seconds` (the replaced span; end <= start means \"to the end\", like a retake) and `edit_seed` for the new material. Plan and ABC are wired from Generate ABC so the replacement fits the song.\n\n**Flow:** the song is generated once -> Edit Tokens keeps tokens before start, generates the span with the new seed, splices the original suffix back -> both versions are rendered and saved.\n\n**Expected output:** `acemusic/section_replace/original` and `acemusic/section_replace/replaced_section`. The join is a hard token cut - pick boundaries at section changes (verse/chorus) for musical joins."
    ],
    "color": "#222",
    "bgcolor": "#000"

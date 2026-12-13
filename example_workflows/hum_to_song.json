@@ -1048,12 +1048,12 @@
     }
    ],
    "widgets_values": [
-    "audio/hum_to_song/song",
+    "acemusic/hum_to_song",
     "mp3",
     "V0"
    ],
    "widgets_values_named": {
-    "filename_prefix": "audio/hum_to_song",
+    "filename_prefix": "acemusic/hum_to_song",
     "format": "mp3",
     "format.quality": "V0"
    }
@@ -1079,7 +1079,7 @@
    "title": "Hum to Song",
    "properties": {},
    "widgets_values": [
-    "# Hum to Song\n\n**Goal:** turn a sung or played fragment into a full song.\n\n**You set:** the audio file in Load Audio (your hum), Caption, Lyrics, Duration and Seed.\n\n**Flow:** Trim Reference Audio removes silence around the hum -> SheetSage2 transcribes it to an ABC score -> Score Tools removes trailing empty bars -> Continue Hum lets the LM finish the score and writes a plan locked to the hum's tempo/key/metre -> Generate Music -> KSampler -> decode.\n\n**Expected output:** one finished song (MP3) in `audio/hum_to_song/song`. The finished score is visible in the PreviewAny node - edit it and re-run to steer the melody.\n\n**Levers:** Duration should be well above the hum length. If the ending drifts, lower the hum's silence with a stronger trim threshold, or paste a hand-fixed plan into Continue Hum."
+    "# Hum to Song\n\n**Goal:** turn a sung or played fragment into a full song.\n\n**You set:** the audio file in Load Audio (your hum), Caption, Lyrics, Duration and Seed.\n\n**Flow:** Trim Reference Audio removes silence around the hum -> SheetSage2 transcribes it to an ABC score -> Score Tools removes trailing empty bars -> Continue Hum lets the LM finish the score and writes a plan locked to the hum's tempo/key/metre -> Generate Music -> KSampler -> decode.\n\n**Expected output:** one finished song (MP3) in `acemusic/hum_to_song`. The finished score is visible in the PreviewAny node - edit it and re-run to steer the melody.\n\n**Levers:** Duration should be well above the hum length. If the ending drifts, lower the hum's silence with a stronger trim threshold, or paste a hand-fixed plan into Continue Hum."
    ],
    "color": "#222",
    "bgcolor": "#000"

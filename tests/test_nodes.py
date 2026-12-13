@@ -146,4 +146,127 @@ mixed,secs=pkg.AceFlashAudioMix().run(A,B,"mix",0.0,0.0,False)
 assert torch.allclose(mixed["waveform"], torch.full((1,2,sr*2),0.5)) and secs==2.0
 xf,_=pkg.AceFlashAudioMix().run(A,B,"crossfade_a_to_b",0.0,0.0,False)
 assert xf["waveform"][0,0,0]>0.49 and abs(xf["waveform"][0,0,-1].item()-0.5)<0.01, xf["waveform"][0,0]
+# --- DuckMix: music ducks under loud voice, recovers in pauses ---
+sr=48000
+voice_w=torch.zeros(1,1,sr*2); voice_w[0,0,:sr]=0.8
+music_w=torch.ones(1,1,sr*2)*0.2
+ducked=pkg.AceFlashDuckMix().run({"waveform":voice_w,"sample_rate":sr},{"waveform":music_w,"sample_rate":sr},0.0,0.0,0.9,False)[0]["waveform"]
+residual=ducked-voice_w  # music part only: ducked under loud voice, full in the pause
+loud_rms=float(residual[0,0,:sr//2].pow(2).mean().sqrt())
+quiet_rms=float(residual[0,0,sr+sr//4:sr+sr//2].pow(2).mean().sqrt())
+assert quiet_rms > loud_rms * 3, (loud_rms, quiet_rms)
+
+# --- Accompaniment segment parsing ---
+from pkg.nodes.accompaniment import parse_segments, chunk_bounds
+# Last segment end (239.4s, planner-rounded) overshooting the audio (239.35s) clamps to the timeline
+_tl = int(round(239.35 * 48000))
+assert chunk_bounds(184.6, 239.4, 48000, _tl) == (int(round(184.6 * 48000)), _tl)
+assert chunk_bounds(0.0, 36.1, 48000, _tl) == (0, int(round(36.1 * 48000)))
+segs=parse_segments("10;90;tense intro\n25.5;120;build up\n", 30.0)
+assert [s["end"] for s in segs]==[10.0,25.5] and segs[1]["start"]==10.0 and segs[1]["bpm"]==120.0
+for bad in ["10;90", "x;90;cap", "10;90;\n5;90;backwards", "999;90;too long"]:
+    try:
+        parse_segments(bad, 30.0); raise AssertionError(f"should fail: {bad!r}")
+    except ValueError:
+        pass
+# --- Accompaniment unify second-pass helpers ---
+from pkg.nodes.accompaniment import _unify_caption, _weighted_bpm, _sdedit_sigmas, _rms
+assert _rms(torch.zeros(2, 3)) == 0.0 and abs(_rms(torch.tensor([3.0, 4.0])) - 3.5355339) < 1e-5
+import comfy.samplers as _samplers
+_segs = [{"start": 0.0, "end": 10.0, "bpm": 90.0, "caption": "Tense strings, instrumental only, no vocals, no singing"},
+         {"start": 10.0, "end": 30.0, "bpm": 120.0, "caption": "Urgent drums, instrumental only, no vocals, no singing"}]
+assert _weighted_bpm(_segs) == 110.0
+_cap = _unify_caption(_segs, "")
+assert _cap.startswith("Cinematic instrumental score arc: Tense strings; then Urgent drums"), _cap
+assert _cap.endswith("instrumental only, no vocals, no singing")
+assert _unify_caption(_segs, "One calm line") == "One calm line, instrumental only, no vocals, no singing"
+_orig_calc = _samplers.calculate_sigmas
+try:
+    _samplers.calculate_sigmas = lambda ms, sched, st: torch.arange(st, -1, -1).float()
+    _s_half = _sdedit_sigmas(None, 10, 0.5)
+    assert len(_s_half) == 11 and float(_s_half[0]) == 10.0 and float(_s_half[-1]) == 0.0, _s_half
+    _s_full = _sdedit_sigmas(None, 10, 1.0)
+    assert len(_s_full) == 11 and float(_s_full[0]) == 10.0
+finally:
+    _samplers.calculate_sigmas = _orig_calc
+
+# --- Accompaniment concat-conditioning assembly ---
+from pkg.nodes.accompaniment import _concat_conditioning_pass
+_lat = [torch.zeros(1, 2, 4), torch.ones(1, 2, 4)]
+_conds = [
+    [[torch.zeros(2, 3), {"lyrics": torch.zeros(1, 3), "audio_codes": torch.tensor([[10, 11, 12, 13]])}]],
+    [[torch.ones(3, 3), {"lyrics": torch.ones(2, 3), "audio_codes": torch.tensor([[20, 21, 22, 23]])}]],
+]
+_whole, _cond2 = _concat_conditioning_pass(_lat, _conds, fps=10, overlap_seconds=0.2)
+assert _whole.shape == (1, 2, 6), _whole.shape
+assert torch.allclose(_whole[0, 0], torch.tensor([0.0, 0.0, 0.0, 1.0, 1.0, 1.0])), _whole[0, 0]
+assert _cond2[0][1]["audio_codes"].tolist() == [[10, 11, 12, 21, 22, 23]], _cond2[0][1]["audio_codes"]  # switch at overlap midpoint
+assert _cond2[0][0].shape == (5, 3) and _cond2[0][1]["lyrics"].shape == (3, 3)
+_whole0, _cond20 = _concat_conditioning_pass(_lat, _conds, fps=10, overlap_seconds=0.0)
+assert _whole0.shape == (1, 2, 8) and _cond20[0][1]["audio_codes"].tolist() == [[10, 11, 12, 13, 20, 21, 22, 23]]
+
+# --- Accompaniment int8-attention contiguity guard ---
+from pkg.nodes.accompaniment import _contiguous_int8_attention
+import types as _types
+_real_ck = sys.modules.get("comfy_kitchen")
+fake_ck = _types.ModuleType("comfy_kitchen")
+_seen = {}
+def _pre(q, k, v, *a, **kw):
+    _seen["strides"] = (q.stride(-1), k.stride(-1), v.stride(-1))
+    return (q, k, v)
+fake_ck.prequantize_int8_attention = _pre
+sys.modules["comfy_kitchen"] = fake_ck
+try:
+    bad = torch.zeros(1, 8, 4, 2).transpose(2, 3)  # stride(-1) == 2, like the refiner q
+    assert bad.stride(-1) == 2
+    with _contiguous_int8_attention():
+        fake_ck.prequantize_int8_attention(bad, bad, bad)
+    assert _seen["strides"] == (1, 1, 1), _seen
+    assert fake_ck.prequantize_int8_attention is _pre  # restored after the guard
+finally:
+    if _real_ck is not None:
+        sys.modules["comfy_kitchen"] = _real_ck
+    else:
+        sys.modules.pop("comfy_kitchen", None)
+
+# --- Segment planner parsing (LLM output -> Accompaniment format) ---
+from pkg.nodes.segment_planner import parse_llm_segments, timestamped_transcript, asr_waveform, sentence_boundaries, snap_segments
+_bounds = sentence_boundaries("[0.0-10.0] a.\n[10.0-25.5] b.\n[27.0-] c.", 40.0)
+assert _bounds == [10.0, 25.5, 40.0], _bounds
+_snapped = snap_segments([(24.0, 90, "x"), (40.0, 100, "y")], _bounds, 40.0)
+assert [s[0] for s in _snapped] == [25.5, 40.0], _snapped
+# ComfyUI AUDIO is [batch, channels, samples]; Drama3 ASR wants [channels, samples]
+assert asr_waveform(torch.zeros(1, 2, 100)).shape == (2, 100)
+assert asr_waveform(torch.zeros(2, 100)).shape == (2, 100)
+assert asr_waveform(torch.zeros(100)).shape == (1, 100)
+for bad in [torch.zeros(1, 2, 3, 100), torch.zeros(0, 2, 100), torch.zeros(1, 2, 0)]:
+    try:
+        asr_waveform(bad); raise AssertionError(f"should fail: {tuple(bad.shape)}")
+    except ValueError:
+        pass
+raw = "noise line\n40;90;Tense strings build\n85;120;Urgent crisis, heavy drums\n120;95;Fragile hope\n999;100;Finale, held duration line"
+segs = parse_llm_segments(raw, 200.0)
+assert [s[0] for s in segs] == [40.0, 85.0, 120.0, 200.0], segs
+assert segs[0][2].endswith("instrumental only, no vocals, no singing")
+assert parse_llm_segments("no lines here", 100.0) == []
+ts = timestamped_transcript("One sentence. Two here!", [], 10.0, lambda t: t.split())
+assert ts.startswith("[0.0-]") and "[5.0-] Two here" in ts, ts
+# --- Bundled Qwen3-ASR nodes ---
+import pkg.nodes.qwen_asr as qa
+_shapes = []
+qa.transcribe = lambda model, wave, rate, lang, ctx, mnt: (_shapes.append((tuple(wave.shape), lang)) or (f"t{len(_shapes)}", "Russian"))
+txt, lang = qa.AceFlashQwen3ASRTranscribe().run("M", {"waveform": torch.zeros(2, 2, 50), "sample_rate": 48000}, "auto", "", 100)
+assert _shapes == [((2, 50), None), ((2, 50), None)] and txt == "t1\nt2" and lang == "Russian", (_shapes, txt, lang)
+txt, _ = qa.AceFlashQwen3ASRTranscribe().run("M", {"waveform": torch.zeros(1, 1, 50), "sample_rate": 48000}, "Russian", "ctx", 100)
+assert _shapes[-1] == ((1, 50), "Russian")
+import folder_paths as _fp
+_names = _fp.get_filename_list("asr")
+if _names:
+    _got = {}
+    qa.load_qwen3_asr = lambda path: _got.update(path=path) or "MODEL"
+    out, = qa.AceFlashQwen3ASRLoader().run(_names[0])
+    assert out == "MODEL" and _got["path"].endswith(_names[0]), _got
+from pkg.nodes.segment_planner import _asr_modules
+_tr, _al, _words = _asr_modules()
+assert "qwen3_asr.asr" in _tr.__module__ and "qwen3_asr.align" in _al.__module__, (_tr.__module__, _al.__module__)
 print("OK")

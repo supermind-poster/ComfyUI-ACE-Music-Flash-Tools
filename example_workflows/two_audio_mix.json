@@ -1,0 +1,379 @@
+{
+ "id": "d198ab59-4d6d-4415-9b22-fb9ff6506a2c",
+ "revision": 0,
+ "last_node_id": 7,
+ "last_link_id": 5,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "LoadAudio",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "LoadAudio"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      1,
+      3
+     ]
+    }
+   ],
+   "widgets_values": [
+    "hum_to_song_00005.mp3",
+    null
+   ],
+   "widgets_values_named": {
+    "audio": "test hum (danger volume level).mp3",
+    "upload": null
+   }
+  },
+  {
+   "id": 2,
+   "type": "LoadAudio",
+   "pos": [
+    0,
+    300
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "LoadAudio"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      2,
+      4
+     ]
+    }
+   ],
+   "widgets_values": [
+    "hum_to_song_00006.mp3",
+    null
+   ],
+   "widgets_values_named": {
+    "audio": "test hum (danger volume level).mp3",
+    "upload": null
+   }
+  },
+  {
+   "id": 3,
+   "type": "PreviewAny",
+   "pos": [
+    0,
+    540
+   ],
+   "size": [
+    340,
+    120
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PreviewAny"
+   },
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "title": "Score",
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 4,
+   "type": "PreviewAny",
+   "pos": [
+    0,
+    700
+   ],
+   "size": [
+    340,
+    120
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PreviewAny"
+   },
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "title": "Score",
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 5,
+   "type": "AceFlashAudioMix",
+   "pos": [
+    400,
+    120
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "AceFlashAudioMix"
+   },
+   "inputs": [
+    {
+     "name": "audio_a",
+     "type": "AUDIO",
+     "link": 3
+    },
+    {
+     "name": "audio_b",
+     "type": "AUDIO",
+     "link": 4
+    },
+    {
+     "name": "mode",
+     "type": "COMBO",
+     "widget": {
+      "name": "mode"
+     }
+    },
+    {
+     "name": "gain_a_db",
+     "type": "FLOAT",
+     "widget": {
+      "name": "gain_a_db"
+     }
+    },
+    {
+     "name": "gain_b_db",
+     "type": "FLOAT",
+     "widget": {
+      "name": "gain_b_db"
+     }
+    },
+    {
+     "name": "normalize",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "normalize"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      5
+     ]
+    },
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "crossfade_a_to_b",
+    0.0,
+    -6.0,
+    true
+   ],
+   "widgets_values_named": {
+    "mode": "crossfade_a_to_b",
+    "gain_a_db": 0.0,
+    "gain_b_db": -6.0,
+    "normalize": true
+   }
+  },
+  {
+   "id": 6,
+   "type": "SaveAudioAdvanced",
+   "pos": [
+    800,
+    120
+   ],
+   "size": [
+    360,
+    122
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SaveAudioAdvanced"
+   },
+   "inputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "audio/two_audio_mix/mix",
+    "mp3",
+    "V0"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "audio/hum_to_song",
+    "format": "mp3",
+    "format.quality": "V0"
+   }
+  },
+  {
+   "id": 7,
+   "type": "MarkdownNote",
+   "pos": [
+    -700,
+    0
+   ],
+   "size": [
+    640,
+    640
+   ],
+   "flags": {
+    "collapsed": false
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "Mix Two Audios (no model)",
+   "properties": {},
+   "widgets_values": [
+    "# Mix Two Audios (no model)\n\n**Goal:** combine two finished audio files directly - the classic mashup/DJ move, no generation involved.\n\n**You set:** two files in the Load Audio nodes (defaults are hum_to_song_00005.mp3 and hum_to_song_00006.mp3 - put your files in ComfyUI/input first), then the Mix node: mode mix (both at once, gain_a_db/gain_b_db in decibels) or crossfade_a_to_b / crossfade_b_to_a (equal-power transition over the overlap), normalize peak on/off.\n\n**Expected output:** one mixed MP3 (`audio/two_audio_mix/mix`). Different sample rates and mono/stereo are aligned automatically; the longer file continues alone after a crossfade."
+   ],
+   "color": "#222",
+   "bgcolor": "#000"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   3,
+   0,
+   "AUDIO"
+  ],
+  [
+   2,
+   2,
+   0,
+   4,
+   0,
+   "AUDIO"
+  ],
+  [
+   3,
+   1,
+   0,
+   5,
+   0,
+   "AUDIO"
+  ],
+  [
+   4,
+   2,
+   0,
+   5,
+   1,
+   "AUDIO"
+  ],
+  [
+   5,
+   5,
+   0,
+   6,
+   0,
+   "AUDIO"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.8789063719512199,
+   "offset": [
+    547.7098840287647,
+    280.71107645234
+   ]
+  },
+  "frontendVersion": "1.61.17",
+  "VHS_latentpreview": false,
+  "VHS_latentpreviewrate": 0,
+  "VHS_MetadataImage": true,
+  "VHS_KeepIntermediate": true
+ },
+ "version": 0.4,
+ "seed_widgets": {
+  "5": 0,
+  "9": 4,
+  "11": 3,
+  "14": 0
+ }
+}

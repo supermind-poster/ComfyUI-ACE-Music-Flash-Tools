@@ -1,0 +1,2019 @@
+{
+ "id": "d198ab59-4d6d-4415-9b22-fb9ff6506a2c",
+ "revision": 0,
+ "last_node_id": 26,
+ "last_link_id": 48,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "CheckpointLoaderSimple",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    340,
+    98
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "CheckpointLoaderSimple"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      19,
+      40
+     ]
+    },
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      5,
+      11,
+      28,
+      33
+     ]
+    },
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      26,
+      47
+     ]
+    }
+   ],
+   "widgets_values": [
+    "ace_music_v1_flash_bf16.safetensors"
+   ],
+   "widgets_values_named": {
+    "ckpt_name": "ace_music_v1_flash_bf16.safetensors"
+   }
+  },
+  {
+   "id": 2,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    0,
+    160
+   ],
+   "size": [
+    400,
+    160
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      6,
+      12
+     ]
+    }
+   ],
+   "title": "Caption",
+   "widgets_values": [
+    "Post-punk, cold wave, driving bassline, jangly chorus guitar, drum machine, melancholic baritone vocals, late night city atmosphere"
+   ],
+   "widgets_values_named": {
+    "value": "Russian post-punk, cold wave, driving bassline, jangly chorus guitar, drum machine, melancholic baritone vocals, late night city atmosphere"
+   }
+  },
+  {
+   "id": 3,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    0,
+    340
+   ],
+   "size": [
+    400,
+    200
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      7,
+      13
+     ]
+    }
+   ],
+   "title": "Caption",
+   "widgets_values": [
+    "[Intro - Clean Guitar, Whisper, Drums Build]\nGlowing embers in the dark\nOne... two... three...\n\n[Verse 1 - Raspy, Palm-Muted]\nConcrete sky and a leaden dawn\nThey told me twenty years to just hold on\nPressed into a shape, written on a ticket\nBut the living part of me never fit it\n\nI hid my anger like a last match\nCounted my coins and swallowed the smoke\nThe world thought I gave up, thought it was habit\nI was only waiting to become someone else\n\n[Pre-Chorus - Build, Snare Roll]\nQuieter... quieter... do you hear that hum?\nIt's not the machine - it's me, not gone numb\nOne - and the glass finally breaks\nTwo - and I'm burning awake!\n\n[Chorus - Clean, Anthemic, Layered]\nMelt down! (Melt down!) I'm not ash - I'm light!\nMelt down! There's no road back tonight!\nLet the sky melt down, let the fear melt down\nI'll be iron forged in my own hands!\n\n[Verse 2 - Heavier, Grittier]\nThey told me cool down, that's how it is here\nFine. Let my voice ring out loud and clear\nI'm not taking revenge or breaking another's home\nI'm just breaking down the door in my own\n\nLet them not understand, write me off the books\nDraw me in ashes instead of flowers\nBut I walked on coals and I learned the answer:\nWhoever was fire once never returns to grey\n\n[Chorus]\nMelt down! (Melt down!) I'm not ash - I'm light!\nMelt down! There's no road back tonight!\nLet the sky melt down, let the fear melt down\nI'll be iron forged in my own hands!\n\n[Breakdown - Half-Time, Screamed Gang Vocals]\nDON'T PUT ME OUT\n(Don't put me out!)\nI'm not a candle - I'm a furnace!\n(I'm a furnace!)\nBreak it! Break it! Break that ice!\nWho never burned will never understand!\n\n[Guitar Solo - Melodic, Soaring]\n\n[Final Chorus - Full Band, Double Vocals]\nMelt down! (Melt down!) I'm not ash - I'm light!\nMelt down! There's no road back tonight!\nLet the sky melt down, let the fear melt down\nI'll be iron forged in my own hands!\nI'll be iron forged in my own hands!\n\n[Outro - Feedback, Fading Riff, Whisper]\nGlowing embers in the dark\nMelt down."
+   ],
+   "widgets_values_named": {
+    "value": "Russian post-punk, cold wave, driving bassline, jangly chorus guitar, drum machine, melancholic baritone vocals, late night city atmosphere"
+   }
+  },
+  {
+   "id": 4,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    0,
+    600
+   ],
+   "size": [
+    400,
+    160
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      29,
+      34
+     ]
+    }
+   ],
+   "title": "Caption",
+   "widgets_values": [
+    "Brazilian phonk / funk automotivo, 130 BPM, distorted tamborzao beat, aggressive cowbell melody, heavy sub bass, chopped Portuguese-style vocal chants, gritty street energy, clipped loud mix"
+   ],
+   "widgets_values_named": {
+    "value": "Russian post-punk, cold wave, driving bassline, jangly chorus guitar, drum machine, melancholic baritone vocals, late night city atmosphere"
+   }
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    0,
+    780
+   ],
+   "size": [
+    400,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      30,
+      35
+     ]
+    }
+   ],
+   "title": "Caption",
+   "widgets_values": [
+    "[Intro — chopped, pitched-down sample]\nMid— midnight smoke... (smoke, smoke)\nRidin' slow, let the reverb choke... (uh)\nCowbell talkin' like it know my name...\nAyy... ayy...\n\n[Verse 1]\nPull up in the fog, got the cowbell knockin' (knock)\nEight-oh-eight hit, make the whole block wobble\nTires screamin' hymns in the parking lot gospel\nSmoke in the cabin, I'm a ghost in the throttle\nMidnight on the dash, ain't no sleep in my eyelids\nCity lookin' hollow through the rain on the visor\nBassline preacher got the subwoofer testifyin'\nEvery red light dare me — I ain't good at bein' quiet (nah)\n\n[Hook]\nMidnight smoke, midnight smoke (ayy)\nSlide, slide, let the rear end go (go)\nMidnight smoke, midnight smoke (ayy)\nCowbell talkin' to the ghost in the road\nMidnight smoke, midnight smoke (skrrt)\nAin't no brakes on a soul this cold (cold)\nMidnight smoke, midnight smoke (ayy)\nTurn it up 'til the speakers blow\n\n[Verse 2]\nCame from the bottom of the bass-bin rubble\nNobody clappin' when the dream was a puddle\nBuilt me a kingdom out of static and thunder\nNow the whole night nod when the 808 stumble (uh)\nDrift in the rain like I'm writin' my name\nNeon on the wet blacktop lookin' like flame\nAin't nobody hand me a thing, I ain't complain\nJust turned up the pain till it sounded like fame (ayy)\n\n[Hook]\nMidnight smoke, midnight smoke (ayy)\nSlide, slide, let the rear end go (go)\nMidnight smoke, midnight smoke (ayy)\nCowbell talkin' to the ghost in the road\n\n[Bridge — slowed + reverb, half-time]\nSlow it down... let the tape drag...\nEvery dream I ever had in a duffel bag...\nHeadlights fade... the mirror look back...\nSame kid, same smoke, different mask...\n\n[Outro — chopped vocal, fading]\nMid— mid— midnight smoke...\n(smoke... smoke... smoke...)\nGhost in the road... gone."
+   ],
+   "widgets_values_named": {
+    "value": "Russian post-punk, cold wave, driving bassline, jangly chorus guitar, drum machine, melancholic baritone vocals, late night city atmosphere"
+   }
+  },
+  {
+   "id": 6,
+   "type": "PrimitiveFloat",
+   "pos": [
+    0,
+    1020
+   ],
+   "size": [
+    210,
+    58
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveFloat"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      8,
+      14,
+      31,
+      36
+     ]
+    }
+   ],
+   "title": "Duration, s",
+   "widgets_values": [
+    60
+   ],
+   "widgets_values_named": {
+    "value": 120
+   }
+  },
+  {
+   "id": 7,
+   "type": "SeedNode",
+   "pos": [
+    0,
+    1140
+   ],
+   "size": [
+    210,
+    58
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SeedNode"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "seed",
+     "type": "INT",
+     "links": [
+      9,
+      15,
+      20,
+      32,
+      37,
+      41
+     ]
+    }
+   ],
+   "widgets_values": [
+    42,
+    "fixed"
+   ],
+   "widgets_values_named": {
+    "seed": 42,
+    "control_after_generate": "fixed"
+   }
+  },
+  {
+   "id": 8,
+   "type": "LoadAudio",
+   "pos": [
+    0,
+    1260
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "LoadAudio"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "widgets_values": [
+    "hum_to_song_00005.mp3",
+    null
+   ],
+   "widgets_values_named": {
+    "audio": "test hum (danger volume level).mp3",
+    "upload": null
+   }
+  },
+  {
+   "id": 9,
+   "type": "AceFlashAudioTrim",
+   "pos": [
+    400,
+    1260
+   ],
+   "size": [
+    360,
+    320
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "AceFlashAudioTrim"
+   },
+   "inputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 1
+    },
+    {
+     "name": "mode",
+     "type": "COMBO",
+     "widget": {
+      "name": "mode"
+     }
+    },
+    {
+     "name": "start_seconds",
+     "type": "FLOAT",
+     "widget": {
+      "name": "start_seconds"
+     }
+    },
+    {
+     "name": "end_seconds",
+     "type": "FLOAT",
+     "widget": {
+      "name": "end_seconds"
+     }
+    },
+    {
+     "name": "threshold_db",
+     "type": "FLOAT",
+     "widget": {
+      "name": "threshold_db"
+     }
+    },
+    {
+     "name": "pad_seconds",
+     "type": "FLOAT",
+     "widget": {
+      "name": "pad_seconds"
+     }
+    },
+    {
+     "name": "normalize_peak",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "normalize_peak"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      3
+     ]
+    },
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "silence_both",
+    0.0,
+    0.0,
+    -40.0,
+    0.25,
+    false
+   ],
+   "widgets_values_named": {
+    "mode": "silence_both",
+    "start_seconds": 0.0,
+    "end_seconds": 0.0,
+    "threshold_db": -40.0,
+    "pad_seconds": 0.25,
+    "normalize_peak": false
+   }
+  },
+  {
+   "id": 10,
+   "type": "AudioEncoderLoader",
+   "pos": [
+    400,
+    1460
+   ],
+   "size": [
+    340,
+    58
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "AudioEncoderLoader"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO_ENCODER",
+     "type": "AUDIO_ENCODER",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "widgets_values": [
+    "sheetsage2.safetensors"
+   ],
+   "widgets_values_named": {
+    "audio_encoder_name": "sheetsage2.safetensors"
+   }
+  },
+  {
+   "id": 11,
+   "type": "SheetSage2AudioToABC",
+   "pos": [
+    800,
+    1260
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SheetSage2AudioToABC"
+   },
+   "inputs": [
+    {
+     "name": "audio_encoder",
+     "type": "AUDIO_ENCODER",
+     "link": 2
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "abc",
+     "shape": 6,
+     "type": "STRING",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "widgets_values": [
+    "melody"
+   ],
+   "widgets_values_named": {
+    "mode": "melody"
+   }
+  },
+  {
+   "id": 12,
+   "type": "AceFlashScoreTools",
+   "pos": [
+    800,
+    1020
+   ],
+   "size": [
+    360,
+    230
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "AceFlashScoreTools"
+   },
+   "inputs": [
+    {
+     "name": "abc",
+     "type": "STRING",
+     "widget": {
+      "name": "abc"
+     },
+     "link": 4
+    },
+    {
+     "name": "mode",
+     "type": "COMBO",
+     "widget": {
+      "name": "mode"
+     }
+    },
+    {
+     "name": "bars",
+     "type": "INT",
+     "widget": {
+      "name": "bars"
+     }
+    },
+    {
+     "name": "tempo_factor",
+     "type": "FLOAT",
+     "widget": {
+      "name": "tempo_factor"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "abc",
+     "type": "STRING",
+     "links": [
+      10,
+      17
+     ]
+    },
+    {
+     "name": "bars",
+     "type": "INT",
+     "links": []
+    },
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "",
+    "melody_only",
+    16,
+    1.0
+   ],
+   "widgets_values_named": {
+    "abc": "",
+    "mode": "melody_only",
+    "bars": 16,
+    "tempo_factor": 1.0
+   }
+  },
+  {
+   "id": 13,
+   "type": "AceFlashPlanLock",
+   "pos": [
+    400,
+    0
+   ],
+   "size": [
+    360,
+    560
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "AceFlashPlanLock"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 5
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "widget": {
+      "name": "caption"
+     },
+     "link": 6
+    },
+    {
+     "name": "lyrics",
+     "type": "STRING",
+     "widget": {
+      "name": "lyrics"
+     },
+     "link": 7
+    },
+    {
+     "name": "duration",
+     "type": "FLOAT",
+     "widget": {
+      "name": "duration"
+     },
+     "link": 8
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 9
+    },
+    {
+     "name": "plan",
+     "type": "STRING",
+     "widget": {
+      "name": "plan"
+     }
+    },
+    {
+     "name": "abc",
+     "type": "STRING",
+     "widget": {
+      "name": "abc"
+     },
+     "link": 10
+    },
+    {
+     "name": "bpm",
+     "type": "FLOAT",
+     "widget": {
+      "name": "bpm"
+     }
+    },
+    {
+     "name": "keyscale",
+     "type": "STRING",
+     "widget": {
+      "name": "keyscale"
+     }
+    },
+    {
+     "name": "timesignature",
+     "type": "INT",
+     "widget": {
+      "name": "timesignature"
+     }
+    },
+    {
+     "name": "use_score_metas",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "use_score_metas"
+     }
+    },
+    {
+     "name": "lock_duration",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "lock_duration"
+     }
+    },
+    {
+     "name": "loop_depth",
+     "type": "INT",
+     "widget": {
+      "name": "loop_depth"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "plan",
+     "type": "STRING",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "widgets_values": [
+    "",
+    "",
+    60,
+    42,
+    "fixed",
+    "",
+    "",
+    0.0,
+    "",
+    0,
+    false,
+    true,
+    2
+   ],
+   "widgets_values_named": {
+    "caption": "",
+    "lyrics": "",
+    "duration": 60,
+    "seed": 42,
+    "control_after_generate": "fixed",
+    "plan": "",
+    "abc": "",
+    "bpm": 0.0,
+    "keyscale": "",
+    "timesignature": 0,
+    "use_score_metas": false,
+    "lock_duration": true,
+    "loop_depth": 2
+   }
+  },
+  {
+   "id": 14,
+   "type": "TextEncodeAceMusicFlash",
+   "pos": [
+    800,
+    0
+   ],
+   "size": [
+    360,
+    890
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "TextEncodeAceMusicFlash"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 11
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "widget": {
+      "name": "caption"
+     },
+     "link": 12
+    },
+    {
+     "name": "lyrics",
+     "type": "STRING",
+     "widget": {
+      "name": "lyrics"
+     },
+     "link": 13
+    },
+    {
+     "name": "duration",
+     "type": "FLOAT",
+     "widget": {
+      "name": "duration"
+     },
+     "link": 14
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 15
+    },
+    {
+     "name": "plan_mode.plan",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "plan_mode.plan"
+     },
+     "link": 16
+    },
+    {
+     "name": "abc",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "abc"
+     },
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      21,
+      22
+     ]
+    },
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "widgets_values": [
+    "",
+    "",
+    31,
+    7,
+    "fixed",
+    false,
+    "use supplied plan",
+    "",
+    "",
+    1,
+    100,
+    0.95,
+    1.2,
+    50,
+    0.7,
+    30,
+    0.9,
+    1.005,
+    100,
+    2
+   ],
+   "widgets_values_named": {
+    "caption": "",
+    "lyrics": "",
+    "duration": 31,
+    "seed": 7,
+    "control_after_generate": "fixed",
+    "use_abc": false,
+    "plan_mode": "use supplied plan",
+    "plan_mode.plan": "",
+    "abc": "",
+    "music_temperature": 1,
+    "music_top_k": 100,
+    "music_top_p": 0.95,
+    "music_repetition_penalty": 1.2,
+    "music_penalty_window": 50,
+    "abc_temperature": 0.7,
+    "abc_top_k": 30,
+    "abc_top_p": 0.9,
+    "abc_repetition_penalty": 1.005,
+    "abc_penalty_window": 100,
+    "loop_depth": 2
+   }
+  },
+  {
+   "id": 15,
+   "type": "EmptyAceMusicFlashLatentAudio",
+   "pos": [
+    1220,
+    0
+   ],
+   "size": [
+    210,
+    58
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "EmptyAceMusicFlashLatentAudio"
+   },
+   "inputs": [
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "widget": {
+      "name": "seconds"
+     },
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "widgets_values": [
+    31,
+    1
+   ],
+   "widgets_values_named": {
+    "seconds": 31,
+    "batch_size": 1
+   }
+  },
+  {
+   "id": 16,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    1220,
+    140
+   ],
+   "size": [
+    210,
+    58
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "ConditioningZeroOut"
+   },
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      23
+     ]
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "type": "KSampler",
+   "pos": [
+    1560,
+    0
+   ],
+   "size": [
+    210,
+    262
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 19
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 20
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 21
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 23
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      25,
+      45
+     ]
+    }
+   ],
+   "widgets_values": [
+    7,
+    "fixed",
+    15,
+    1,
+    "ab3",
+    "simple",
+    1.0
+   ],
+   "widgets_values_named": {
+    "seed": 7,
+    "control_after_generate": "fixed",
+    "steps": 15,
+    "cfg": 1,
+    "sampler_name": "ab3",
+    "scheduler": "simple",
+    "denoise": 1
+   }
+  },
+  {
+   "id": 18,
+   "type": "VAEDecodeAudio",
+   "pos": [
+    1920,
+    0
+   ],
+   "size": [
+    210,
+    46
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "VAEDecodeAudio"
+   },
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 25
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      27
+     ]
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "type": "SaveAudioAdvanced",
+   "pos": [
+    1920,
+    100
+   ],
+   "size": [
+    360,
+    122
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SaveAudioAdvanced"
+   },
+   "inputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "audio/approximate_reference/reference_render",
+    "mp3",
+    "V0"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "audio/hum_to_song",
+    "format": "mp3",
+    "format.quality": "V0"
+   }
+  },
+  {
+   "id": 20,
+   "type": "AceMusicFlashGenerateABC",
+   "pos": [
+    400,
+    620
+   ],
+   "size": [
+    360,
+    560
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "AceMusicFlashGenerateABC"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 28
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "widget": {
+      "name": "caption"
+     },
+     "link": 29
+    },
+    {
+     "name": "lyrics",
+     "type": "STRING",
+     "widget": {
+      "name": "lyrics"
+     },
+     "link": 30
+    },
+    {
+     "name": "duration",
+     "type": "FLOAT",
+     "widget": {
+      "name": "duration"
+     },
+     "link": 31
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "abc",
+     "type": "STRING",
+     "links": [
+      39
+     ]
+    },
+    {
+     "name": "plan",
+     "type": "STRING",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "widgets_values": [
+    "",
+    "",
+    31,
+    7,
+    "fixed",
+    8192,
+    "generate",
+    1,
+    30,
+    0.9,
+    1,
+    0,
+    0.7,
+    30,
+    0.9,
+    1.005,
+    100,
+    2
+   ],
+   "widgets_values_named": {
+    "caption": "",
+    "lyrics": "",
+    "duration": 31,
+    "seed": 7,
+    "control_after_generate": "fixed",
+    "max_abc_tokens": 8192,
+    "plan_mode": "generate",
+    "plan_mode.plan_temperature": 1,
+    "plan_mode.plan_top_k": 30,
+    "plan_mode.plan_top_p": 0.9,
+    "plan_mode.plan_repetition_penalty": 1,
+    "plan_mode.plan_penalty_window": 0,
+    "abc_temperature": 0.7,
+    "abc_top_k": 30,
+    "abc_top_p": 0.9,
+    "abc_repetition_penalty": 1.005,
+    "abc_penalty_window": 100,
+    "loop_depth": 2
+   }
+  },
+  {
+   "id": 21,
+   "type": "TextEncodeAceMusicFlash",
+   "pos": [
+    800,
+    620
+   ],
+   "size": [
+    360,
+    890
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "TextEncodeAceMusicFlash"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 33
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "widget": {
+      "name": "caption"
+     },
+     "link": 34
+    },
+    {
+     "name": "lyrics",
+     "type": "STRING",
+     "widget": {
+      "name": "lyrics"
+     },
+     "link": 35
+    },
+    {
+     "name": "duration",
+     "type": "FLOAT",
+     "widget": {
+      "name": "duration"
+     },
+     "link": 36
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 37
+    },
+    {
+     "name": "plan_mode.plan",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "plan_mode.plan"
+     },
+     "link": 38
+    },
+    {
+     "name": "abc",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "abc"
+     },
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      42,
+      43
+     ]
+    },
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "",
+    "",
+    31,
+    7,
+    "fixed",
+    false,
+    "use supplied plan",
+    "",
+    "",
+    1,
+    100,
+    0.95,
+    1.2,
+    50,
+    0.7,
+    30,
+    0.9,
+    1.005,
+    100,
+    2
+   ],
+   "widgets_values_named": {
+    "caption": "",
+    "lyrics": "",
+    "duration": 31,
+    "seed": 7,
+    "control_after_generate": "fixed",
+    "use_abc": false,
+    "plan_mode": "use supplied plan",
+    "plan_mode.plan": "",
+    "abc": "",
+    "music_temperature": 1,
+    "music_top_k": 100,
+    "music_top_p": 0.95,
+    "music_repetition_penalty": 1.2,
+    "music_penalty_window": 50,
+    "abc_temperature": 0.7,
+    "abc_top_k": 30,
+    "abc_top_p": 0.9,
+    "abc_repetition_penalty": 1.005,
+    "abc_penalty_window": 100,
+    "loop_depth": 2
+   }
+  },
+  {
+   "id": 22,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    1560,
+    760
+   ],
+   "size": [
+    210,
+    58
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "ConditioningZeroOut"
+   },
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 43
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      44
+     ]
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "type": "KSampler",
+   "pos": [
+    1560,
+    620
+   ],
+   "size": [
+    210,
+    262
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 40
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 41
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 42
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 44
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 45
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      46
+     ]
+    }
+   ],
+   "widgets_values": [
+    7,
+    "fixed",
+    15,
+    1,
+    "ab3",
+    "simple",
+    0.55
+   ],
+   "widgets_values_named": {
+    "seed": 7,
+    "control_after_generate": "fixed",
+    "steps": 15,
+    "cfg": 1,
+    "sampler_name": "ab3",
+    "scheduler": "simple",
+    "denoise": 1
+   }
+  },
+  {
+   "id": 24,
+   "type": "VAEDecodeAudio",
+   "pos": [
+    1920,
+    620
+   ],
+   "size": [
+    210,
+    46
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "VAEDecodeAudio"
+   },
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 46
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 47
+    }
+   ],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      48
+     ]
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "SaveAudioAdvanced",
+   "pos": [
+    1920,
+    720
+   ],
+   "size": [
+    360,
+    122
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SaveAudioAdvanced"
+   },
+   "inputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "audio/approximate_reference/result",
+    "mp3",
+    "V0"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "audio/hum_to_song",
+    "format": "mp3",
+    "format.quality": "V0"
+   }
+  },
+  {
+   "id": 26,
+   "type": "MarkdownNote",
+   "pos": [
+    -700,
+    0
+   ],
+   "size": [
+    640,
+    640
+   ],
+   "flags": {
+    "collapsed": false
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "Approximate Reference (SDEdit)",
+   "properties": {},
+   "widgets_values": [
+    "# Approximate Reference (SDEdit)\n\n**Goal:** generate a NEW song that loosely follows a reference - its structure and timbre skeleton, not an exact copy.\n\n**You set:** reference audio + its Caption/Lyrics (left branch), the target song's Caption/Lyrics (right branch), Duration, Seed, and the second KSampler's `denoise` - THE precision lever: ~0.35 stays close to the reference render, 0.55 is a loose interpretation, 0.8 is barely related. Both branches must use the same Duration.\n\n**Flow:** reference -> SheetSage2 score -> Plan Lock (locks OFF: free tempo/key) -> Generate -> KSampler 1 renders the reference latent (also saved under `audio/approximate_reference/reference_render`) -> KSampler 2 denoises that latent at partial strength under the new song's conditioning -> decode.\n\n**Expected output:** two files: the reference render and the approximate new song (`audio/approximate_reference/result`)."
+   ],
+   "color": "#222",
+   "bgcolor": "#000"
+  }
+ ],
+ "links": [
+  [
+   1,
+   8,
+   0,
+   9,
+   0,
+   "AUDIO"
+  ],
+  [
+   2,
+   10,
+   0,
+   11,
+   0,
+   "AUDIO_ENCODER"
+  ],
+  [
+   3,
+   9,
+   0,
+   11,
+   1,
+   "AUDIO"
+  ],
+  [
+   4,
+   11,
+   0,
+   12,
+   0,
+   "STRING"
+  ],
+  [
+   5,
+   1,
+   1,
+   13,
+   0,
+   "CLIP"
+  ],
+  [
+   6,
+   2,
+   0,
+   13,
+   1,
+   "STRING"
+  ],
+  [
+   7,
+   3,
+   0,
+   13,
+   2,
+   "STRING"
+  ],
+  [
+   8,
+   6,
+   0,
+   13,
+   3,
+   "FLOAT"
+  ],
+  [
+   9,
+   7,
+   0,
+   13,
+   4,
+   "INT"
+  ],
+  [
+   10,
+   12,
+   0,
+   13,
+   6,
+   "STRING"
+  ],
+  [
+   11,
+   1,
+   1,
+   14,
+   0,
+   "CLIP"
+  ],
+  [
+   12,
+   2,
+   0,
+   14,
+   1,
+   "STRING"
+  ],
+  [
+   13,
+   3,
+   0,
+   14,
+   2,
+   "STRING"
+  ],
+  [
+   14,
+   6,
+   0,
+   14,
+   3,
+   "FLOAT"
+  ],
+  [
+   15,
+   7,
+   0,
+   14,
+   4,
+   "INT"
+  ],
+  [
+   16,
+   13,
+   0,
+   14,
+   5,
+   "STRING"
+  ],
+  [
+   17,
+   12,
+   0,
+   14,
+   6,
+   "STRING"
+  ],
+  [
+   18,
+   14,
+   1,
+   15,
+   0,
+   "FLOAT"
+  ],
+  [
+   19,
+   1,
+   0,
+   17,
+   0,
+   "MODEL"
+  ],
+  [
+   20,
+   7,
+   0,
+   17,
+   1,
+   "INT"
+  ],
+  [
+   21,
+   14,
+   0,
+   17,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   22,
+   14,
+   0,
+   16,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   23,
+   16,
+   0,
+   17,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   24,
+   15,
+   0,
+   17,
+   4,
+   "LATENT"
+  ],
+  [
+   25,
+   17,
+   0,
+   18,
+   0,
+   "LATENT"
+  ],
+  [
+   26,
+   1,
+   2,
+   18,
+   1,
+   "VAE"
+  ],
+  [
+   27,
+   18,
+   0,
+   19,
+   0,
+   "AUDIO"
+  ],
+  [
+   28,
+   1,
+   1,
+   20,
+   0,
+   "CLIP"
+  ],
+  [
+   29,
+   4,
+   0,
+   20,
+   1,
+   "STRING"
+  ],
+  [
+   30,
+   5,
+   0,
+   20,
+   2,
+   "STRING"
+  ],
+  [
+   31,
+   6,
+   0,
+   20,
+   3,
+   "FLOAT"
+  ],
+  [
+   32,
+   7,
+   0,
+   20,
+   4,
+   "INT"
+  ],
+  [
+   33,
+   1,
+   1,
+   21,
+   0,
+   "CLIP"
+  ],
+  [
+   34,
+   4,
+   0,
+   21,
+   1,
+   "STRING"
+  ],
+  [
+   35,
+   5,
+   0,
+   21,
+   2,
+   "STRING"
+  ],
+  [
+   36,
+   6,
+   0,
+   21,
+   3,
+   "FLOAT"
+  ],
+  [
+   37,
+   7,
+   0,
+   21,
+   4,
+   "INT"
+  ],
+  [
+   38,
+   20,
+   1,
+   21,
+   5,
+   "STRING"
+  ],
+  [
+   39,
+   20,
+   0,
+   21,
+   6,
+   "STRING"
+  ],
+  [
+   40,
+   1,
+   0,
+   23,
+   0,
+   "MODEL"
+  ],
+  [
+   41,
+   7,
+   0,
+   23,
+   1,
+   "INT"
+  ],
+  [
+   42,
+   21,
+   0,
+   23,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   43,
+   21,
+   0,
+   22,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   44,
+   22,
+   0,
+   23,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   45,
+   17,
+   0,
+   23,
+   4,
+   "LATENT"
+  ],
+  [
+   46,
+   23,
+   0,
+   24,
+   0,
+   "LATENT"
+  ],
+  [
+   47,
+   1,
+   2,
+   24,
+   1,
+   "VAE"
+  ],
+  [
+   48,
+   24,
+   0,
+   25,
+   0,
+   "AUDIO"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.8789063719512199,
+   "offset": [
+    547.7098840287647,
+    280.71107645234
+   ]
+  },
+  "frontendVersion": "1.61.17",
+  "VHS_latentpreview": false,
+  "VHS_latentpreviewrate": 0,
+  "VHS_MetadataImage": true,
+  "VHS_KeepIntermediate": true
+ },
+ "version": 0.4,
+ "seed_widgets": {
+  "5": 0,
+  "9": 4,
+  "11": 3,
+  "14": 0
+ }
+}

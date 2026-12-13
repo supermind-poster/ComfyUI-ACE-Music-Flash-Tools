@@ -1,0 +1,7 @@
+[project]
+name = "comfyui-ace-flash-tools"
+version = "0.2.0"
+description = "Reference-aware nodes for ACE Music v1 Flash: hum continuation, covers, plan locks, score surgery, token editing, lyric replacement and mashups"
+readme = "README.md"
+license = { file = "LICENSE" }
+dependencies = []

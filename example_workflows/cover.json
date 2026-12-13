@@ -1,0 +1,1153 @@
+{
+ "id": "80991c13-37f3-4f75-9e74-ae1e612bd708",
+ "revision": 0,
+ "last_node_id": 17,
+ "last_link_id": 26,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "CheckpointLoaderSimple",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "CheckpointLoaderSimple"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      19
+     ]
+    },
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      3,
+      10
+     ]
+    },
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "widgets_values": [
+    "ace_music_v1_flash_bf16.safetensors"
+   ],
+   "widgets_values_named": {
+    "ckpt_name": "ace_music_v1_flash_bf16.safetensors"
+   }
+  },
+  {
+   "id": 2,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    0,
+    160
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      5,
+      11
+     ]
+    }
+   ],
+   "title": "Caption",
+   "widgets_values": [
+    "Acoustic folk pop, fingerpicked guitar, soft female vocal, warm mix"
+   ],
+   "widgets_values_named": {
+    "value": "Acoustic folk pop, fingerpicked guitar, soft female vocal, warm mix"
+   }
+  },
+  {
+   "id": 3,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    0,
+    400
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      6,
+      12
+     ]
+    }
+   ],
+   "title": "Lyrics",
+   "widgets_values": [
+    "[Verse 1 - Soft Female Vocal, Fingerpicked Guitar]\nMorning light on the window\nYour old guitar in the corner light\nCoffee cooling on the table\nAnd the street outside waking up bright\n\n[Chorus - Layered Harmonies, Gentle Build]\nCarry me, carry me home\nWhere the river bends and the willows grow\nCarry me, carry me home\nI have wandered far enough on my own\n\n[Verse 2 - Warm, Intimate]\nAll my letters lie unopened\nIn a shoebox by the door\nEvery road I ever travelled\nLed me back to this front porch\n\n[Chorus - Layered Harmonies, Gentle Build]\nCarry me, carry me home\nWhere the river bends and the willows grow\nCarry me, carry me home\nI have wandered far enough on my own\n\n[Bridge - Quiet, Voice and Guitar]\nIf the winter takes the garden\nIf the years take what they take\nYou will find me by the window\nWith a song and a warm embrace\n\n[Final Chorus - Full Harmonies]\nCarry me, carry me home\nWhere the river bends and the willows grow\nCarry me, carry me home\nI have wandered far enough on my own\n\n[Outro - Fingerpicked Guitar Fades]\nMorning light on the window\nCarry me home"
+   ],
+   "widgets_values_named": {
+    "value": "[Verse]\nMorning light on the window\nI hum a song I know\n\n[Chorus]\nCarry me, carry me home"
+   }
+  },
+  {
+   "id": 4,
+   "type": "PrimitiveFloat",
+   "pos": [
+    0,
+    640
+   ],
+   "size": [
+    340,
+    80
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PrimitiveFloat"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      7,
+      13
+     ]
+    }
+   ],
+   "title": "Duration, s",
+   "widgets_values": [
+    180
+   ],
+   "widgets_values_named": {
+    "value": 180
+   }
+  },
+  {
+   "id": 5,
+   "type": "SeedNode",
+   "pos": [
+    0,
+    760
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SeedNode"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "seed",
+     "type": "INT",
+     "links": [
+      8,
+      14,
+      20
+     ]
+    }
+   ],
+   "widgets_values": [
+    42,
+    "fixed"
+   ],
+   "widgets_values_named": {
+    "seed": 42,
+    "control_after_generate": "fixed"
+   }
+  },
+  {
+   "id": 6,
+   "type": "LoadAudio",
+   "pos": [
+    0,
+    900
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "LoadAudio"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "widgets_values": [
+    "song.flac",
+    null
+   ],
+   "widgets_values_named": {
+    "audio": "song.flac",
+    "upload": null
+   }
+  },
+  {
+   "id": 7,
+   "type": "AudioEncoderLoader",
+   "pos": [
+    0,
+    1100
+   ],
+   "size": [
+    340,
+    80
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "AudioEncoderLoader"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO_ENCODER",
+     "type": "AUDIO_ENCODER",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "widgets_values": [
+    "sheetsage2.safetensors"
+   ],
+   "widgets_values_named": {
+    "audio_encoder_name": "sheetsage2.safetensors"
+   }
+  },
+  {
+   "id": 8,
+   "type": "SheetSage2AudioToABC",
+   "pos": [
+    400,
+    900
+   ],
+   "size": [
+    320,
+    120
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SheetSage2AudioToABC"
+   },
+   "inputs": [
+    {
+     "name": "audio_encoder",
+     "type": "AUDIO_ENCODER",
+     "link": 1
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "abc",
+     "shape": 6,
+     "type": "STRING",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "widgets_values": [
+    "full"
+   ],
+   "widgets_values_named": {
+    "mode": "full"
+   }
+  },
+  {
+   "id": 9,
+   "type": "AceFlashCoverPrep",
+   "pos": [
+    400,
+    0
+   ],
+   "size": [
+    360,
+    420
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "AceFlashCoverPrep"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 3
+    },
+    {
+     "name": "abc",
+     "type": "STRING",
+     "widget": {
+      "name": "abc"
+     },
+     "link": 4
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "widget": {
+      "name": "caption"
+     },
+     "link": 5
+    },
+    {
+     "name": "lyrics",
+     "type": "STRING",
+     "widget": {
+      "name": "lyrics"
+     },
+     "link": 6
+    },
+    {
+     "name": "duration",
+     "type": "FLOAT",
+     "widget": {
+      "name": "duration"
+     },
+     "link": 7
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 8
+    },
+    {
+     "name": "plan",
+     "type": "STRING",
+     "widget": {
+      "name": "plan"
+     }
+    },
+    {
+     "name": "loop_depth",
+     "type": "INT",
+     "widget": {
+      "name": "loop_depth"
+     }
+    },
+    {
+     "name": "lock_metas",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "lock_metas"
+     }
+    },
+    {
+     "name": "auto_duration",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "auto_duration"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "abc",
+     "type": "STRING",
+     "links": [
+      9,
+      16
+     ]
+    },
+    {
+     "name": "plan",
+     "type": "STRING",
+     "links": [
+      15
+     ]
+    },
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "",
+    "",
+    "",
+    180,
+    42,
+    "fixed",
+    "",
+    2,
+    true,
+    false
+   ],
+   "widgets_values_named": {
+    "abc": "",
+    "caption": "",
+    "lyrics": "",
+    "duration": 180,
+    "seed": 42,
+    "control_after_generate": "fixed",
+    "plan": "",
+    "loop_depth": 2,
+    "lock_metas": true,
+    "auto_duration": false
+   }
+  },
+  {
+   "id": 10,
+   "type": "PreviewAny",
+   "pos": [
+    400,
+    480
+   ],
+   "size": [
+    360,
+    360
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "PreviewAny"
+   },
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "title": "Score",
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 11,
+   "type": "TextEncodeAceMusicFlash",
+   "pos": [
+    800,
+    0
+   ],
+   "size": [
+    380,
+    660
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "TextEncodeAceMusicFlash"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 10
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "widget": {
+      "name": "caption"
+     },
+     "link": 11
+    },
+    {
+     "name": "lyrics",
+     "type": "STRING",
+     "widget": {
+      "name": "lyrics"
+     },
+     "link": 12
+    },
+    {
+     "name": "duration",
+     "type": "FLOAT",
+     "widget": {
+      "name": "duration"
+     },
+     "link": 13
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 14
+    },
+    {
+     "name": "plan_mode.plan",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "plan_mode.plan"
+     },
+     "link": 15
+    },
+    {
+     "name": "abc",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "abc"
+     },
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      18,
+      21
+     ]
+    },
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "widgets_values": [
+    "",
+    "",
+    31,
+    7,
+    "fixed",
+    false,
+    "use supplied plan",
+    "",
+    "",
+    1,
+    100,
+    0.95,
+    1.2,
+    50,
+    0.7,
+    30,
+    0.9,
+    1.005,
+    100,
+    2
+   ],
+   "widgets_values_named": {
+    "caption": "",
+    "lyrics": "",
+    "duration": 31,
+    "seed": 7,
+    "control_after_generate": "fixed",
+    "use_abc": false,
+    "plan_mode": "use supplied plan",
+    "plan_mode.plan": "",
+    "abc": "",
+    "music_temperature": 1,
+    "music_top_k": 100,
+    "music_top_p": 0.95,
+    "music_repetition_penalty": 1.2,
+    "music_penalty_window": 50,
+    "abc_temperature": 0.7,
+    "abc_top_k": 30,
+    "abc_top_p": 0.9,
+    "abc_repetition_penalty": 1.005,
+    "abc_penalty_window": 100,
+    "loop_depth": 2
+   }
+  },
+  {
+   "id": 12,
+   "type": "EmptyAceMusicFlashLatentAudio",
+   "pos": [
+    1220,
+    0
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "EmptyAceMusicFlashLatentAudio"
+   },
+   "inputs": [
+    {
+     "name": "seconds",
+     "type": "FLOAT",
+     "widget": {
+      "name": "seconds"
+     },
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "widgets_values": [
+    31,
+    1
+   ],
+   "widgets_values_named": {
+    "seconds": 31,
+    "batch_size": 1
+   }
+  },
+  {
+   "id": 13,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    1220,
+    140
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "ConditioningZeroOut"
+   },
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "KSampler",
+   "pos": [
+    1560,
+    0
+   ],
+   "size": [
+    320,
+    300
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 19
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 20
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 21
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 22
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "widgets_values": [
+    7,
+    "fixed",
+    15,
+    1,
+    "ab3",
+    "simple",
+    1
+   ],
+   "widgets_values_named": {
+    "seed": 7,
+    "control_after_generate": "fixed",
+    "steps": 15,
+    "cfg": 1,
+    "sampler_name": "ab3",
+    "scheduler": "simple",
+    "denoise": 1
+   }
+  },
+  {
+   "id": 15,
+   "type": "VAEDecodeAudio",
+   "pos": [
+    1920,
+    0
+   ],
+   "size": [
+    240,
+    60
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "VAEDecodeAudio"
+   },
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 24
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      26
+     ]
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "SaveAudioAdvanced",
+   "pos": [
+    1920,
+    100
+   ],
+   "size": [
+    320,
+    180
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.48.0",
+    "Node name for S&R": "SaveAudioAdvanced"
+   },
+   "inputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": null
+    }
+   ],
+   "widgets_values": [
+    "audio/cover/cover_version",
+    "mp3",
+    "V0"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "audio/cover",
+    "format": "mp3",
+    "format.quality": "V0"
+   }
+  },
+  {
+   "id": 17,
+   "type": "MarkdownNote",
+   "pos": [
+    -700,
+    0
+   ],
+   "size": [
+    640,
+    640
+   ],
+   "flags": {
+    "collapsed": false
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "Cover",
+   "properties": {},
+   "widgets_values": [
+    "# Cover\n\n**Goal:** keep the melody and chords of a reference song, replace everything else - style, instruments, voice, words.\n\n**You set:** the reference song in Load Audio, the NEW Caption and Lyrics, Duration (or turn on auto_duration in Cover Prep to take it from the score), Seed.\n\n**Flow:** SheetSage2 transcribes the reference -> Cover Prep builds a plan locked to the score's tempo/key/metre (lock_metas) -> Generate Music follows the score -> KSampler -> decode.\n\n**Expected output:** a cover version of your song in the new style (`audio/cover/cover_version`), same length and melody, new arrangement and voice.\n\n**Precision levers:** SheetSage2 mode `full` (melody + chords, strictest) vs `melody` (looser), Score Tools in between, lock_metas on/off."
+   ],
+   "color": "#222",
+   "bgcolor": "#000"
+  }
+ ],
+ "links": [
+  [
+   1,
+   7,
+   0,
+   8,
+   0,
+   "AUDIO_ENCODER"
+  ],
+  [
+   2,
+   6,
+   0,
+   8,
+   1,
+   "AUDIO"
+  ],
+  [
+   3,
+   1,
+   1,
+   9,
+   0,
+   "CLIP"
+  ],
+  [
+   4,
+   8,
+   0,
+   9,
+   1,
+   "STRING"
+  ],
+  [
+   5,
+   2,
+   0,
+   9,
+   2,
+   "STRING"
+  ],
+  [
+   6,
+   3,
+   0,
+   9,
+   3,
+   "STRING"
+  ],
+  [
+   7,
+   4,
+   0,
+   9,
+   4,
+   "FLOAT"
+  ],
+  [
+   8,
+   5,
+   0,
+   9,
+   5,
+   "INT"
+  ],
+  [
+   9,
+   9,
+   0,
+   10,
+   0,
+   "STRING"
+  ],
+  [
+   17,
+   11,
+   1,
+   12,
+   0,
+   "FLOAT"
+  ],
+  [
+   18,
+   11,
+   0,
+   13,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   19,
+   1,
+   0,
+   14,
+   0,
+   "MODEL"
+  ],
+  [
+   20,
+   5,
+   0,
+   14,
+   1,
+   "INT"
+  ],
+  [
+   24,
+   14,
+   0,
+   15,
+   0,
+   "LATENT"
+  ],
+  [
+   25,
+   1,
+   2,
+   15,
+   1,
+   "VAE"
+  ],
+  [
+   10,
+   1,
+   1,
+   11,
+   0,
+   "CLIP"
+  ],
+  [
+   11,
+   2,
+   0,
+   11,
+   1,
+   "STRING"
+  ],
+  [
+   12,
+   3,
+   0,
+   11,
+   2,
+   "STRING"
+  ],
+  [
+   13,
+   4,
+   0,
+   11,
+   3,
+   "FLOAT"
+  ],
+  [
+   14,
+   5,
+   0,
+   11,
+   4,
+   "INT"
+  ],
+  [
+   15,
+   9,
+   1,
+   11,
+   5,
+   "STRING"
+  ],
+  [
+   16,
+   9,
+   0,
+   11,
+   6,
+   "STRING"
+  ],
+  [
+   26,
+   15,
+   0,
+   16,
+   0,
+   "AUDIO"
+  ],
+  [
+   21,
+   11,
+   0,
+   14,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   22,
+   13,
+   0,
+   14,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   23,
+   12,
+   0,
+   14,
+   4,
+   "LATENT"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.7263689024390247,
+   "offset": [
+    590.2808336965966,
+    -66.82277060020103
+   ]
+  },
+  "frontendVersion": "1.61.17",
+  "VHS_latentpreview": false,
+  "VHS_latentpreviewrate": 0,
+  "VHS_MetadataImage": true,
+  "VHS_KeepIntermediate": true
+ },
+ "version": 0.4,
+ "seed_widgets": {
+  "5": 0,
+  "9": 4,
+  "11": 3,
+  "14": 0
+ }
+}

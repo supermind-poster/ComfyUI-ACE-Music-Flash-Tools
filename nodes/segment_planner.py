@@ -18,6 +18,7 @@ Backtest note (measured on a 239 s Russian dialogue scene): Qwen3-ASR as a
 chat model ignores instructions and emits its ASR format, so the planning is
 done by the text LLM over the timestamped transcript instead.
 """
+import logging
 import re
 
 import torch
@@ -71,7 +72,9 @@ def asr_waveform(waveform):
 
 def sentence_spans(text, words, total):
     """[(start, end, sentence)] from aligned words [(word, start, end)]."""
-    sentences = [m.group(0).strip() for m in re.finditer(r"[^.!?…]+[.!?…]+|[^.!?…]+$", text) if m.group(0).strip()]
+    # A Latin terminator ends a sentence only before whitespace, so "3.5" stays whole.
+    pattern = r".+?(?:[.!?…]+(?=\s|$)|[。！？]+|$)"
+    sentences = [m.group(0).strip() for m in re.finditer(pattern, text, re.S) if m.group(0).strip()]
     return sentences
 
 
@@ -96,35 +99,89 @@ def timestamped_transcript(text, aligned, total, align_words):
     return "\n".join(lines)
 
 
+_KEYSCALE_RE = re.compile(
+    r"^(?:[A-G](?:#|b)?\s+)?(minor|major|dorian|mixolydian|lydian|phrygian|aeolian|ionian|locrian)"
+    r"(?:\s+(?:harmonic|melodic))?$|^[A-G](?:#|b)?m$", re.I)
+
+
+def _is_keyscale(text):
+    return bool(_KEYSCALE_RE.match(text.strip()))
+
+
+_KEYSCALE_PREFIX_RE = re.compile(
+    r"^\s*([A-G](?:#|b)?\s+(?:minor|major|dorian|mixolydian|lydian|phrygian|aeolian|ionian|locrian)"
+    r"(?:\s+(?:harmonic|melodic))?|[A-G](?:#|b)?m)\b", re.I)
+
+
 def parse_llm_segments(raw, total):
-    """Extract 'end;bpm;caption' lines, normalise ends, or return []."""
+    """Extract 'end;bpm;[keyscale;]caption' lines -> [(end, bpm, caption, keyscale)], normalised.
+    Lines missing the bpm field ('end;C minor dominant;caption') carry over the
+    previous segment's bpm (96 for the first), matching the constant-tempo rule."""
     segments = []
+    prev_bpm = 96
     for line in raw.splitlines():
-        match = re.match(r"\s*(\d+(?:\.\d+)?)\s*;\s*(\d+)\s*;\s*(.+?)\s*$", line)
-        if not match:
-            continue
-        end, bpm, caption = float(match.group(1)), int(match.group(2)), match.group(3).strip().strip("\"'")
+        # Tolerate list markers, bold, <>, "30s" and "90.0 bpm".
+        line = re.sub(r"^\s*(?:[-*•]\s+|\d+[.)]\s+)?", "", line).replace("**", "")
+        raw_parts = [p.strip() for p in line.split(";")]
+        keyscale = ""
+        if len(raw_parts) >= 4 and _is_keyscale(raw_parts[2].strip("<>")):
+            end_text = raw_parts[0].replace("\u2013", "-").replace("\u2014", "-")
+            if "-" in end_text:  # range-style "0.0-15.8" from LLMs: keep the end
+                end_text = end_text.rsplit("-", 1)[1]
+            m_end = re.search(r"\d+(?:\.\d+)?", end_text)
+            m_bpm = re.search(r"\d+(?:\.\d+)?", raw_parts[1])
+            if not m_end or not m_bpm:
+                continue
+            end, bpm = float(m_end.group(0)), round(float(m_bpm.group(0)))
+            caption = ";".join(raw_parts[3:]).strip().strip("\"'")
+            keyscale = raw_parts[2].strip("<>").strip("\"'")
+        elif len(raw_parts) >= 3 and not re.search(r"\d", raw_parts[1]):
+            m_key = _KEYSCALE_PREFIX_RE.match(raw_parts[1])
+            if not m_key:
+                continue
+            end_text = raw_parts[0].replace("\u2013", "-").replace("\u2014", "-")
+            if "-" in end_text:
+                end_text = end_text.rsplit("-", 1)[1]
+            m_end = re.search(r"\d+(?:\.\d+)?", end_text)
+            if not m_end:
+                continue
+            end, bpm = float(m_end.group(0)), prev_bpm
+            descriptor = raw_parts[1][m_key.end(1):].strip(" ;")
+            caption = ";".join(([descriptor] if descriptor else []) + raw_parts[2:]).strip().strip("\"'")
+            keyscale = m_key.group(1).strip()
+        else:
+            match = re.match(r"\s*<?(?:\d+(?:\.\d+)?\s*[-–—]\s*)?<?(\d+(?:\.\d+)?)\s*(?:s|sec)?>?\s*;\s*<?(\d+(?:\.\d+)?)\s*(?:bpm)?>?\s*;\s*(.+?)\s*$",
+                             line, re.I)
+            if not match:
+                continue
+            end, bpm, caption = float(match.group(1)), round(float(match.group(2))), match.group(3).strip().strip("\"'")
         if end <= 0 or not caption:
             continue
         caption = caption.rstrip(".")
         if "no vocals" not in caption.lower():
             caption += ", instrumental only, no vocals, no singing"
-        segments.append((end, bpm, caption))
+        segments.append((end, bpm, caption, keyscale))
+        prev_bpm = bpm
     segments.sort(key=lambda s: s[0])
     if not segments:
         return []
     fixed, last = [], 0.0
-    for end, bpm, caption in segments:
+    for end, bpm, caption, keyscale in segments:
         end = min(max(end, last + 1.0), total)
         if end <= last:
             continue
-        fixed.append((end, bpm, caption))
+        fixed.append((end, bpm, caption, keyscale))
         last = end
-    if fixed and fixed[-1][0] < total - 1.0:
-        fixed[-1] = (total, fixed[-1][1], fixed[-1][2])
-    elif fixed:
-        fixed[-1] = (total, fixed[-1][1], fixed[-1][2])
+    if fixed:
+        fixed[-1] = (total, fixed[-1][1], fixed[-1][2], fixed[-1][3])
     return fixed
+
+
+def _strip_thinking(text):
+    """Drop a <think>...</think> reasoning block (standard Generate Text does the same split)."""
+    if "</think>" in text:
+        return text.split("</think>", 1)[1]
+    return text
 
 
 def sentence_boundaries(transcript_ts, total):
@@ -143,21 +200,25 @@ def sentence_boundaries(transcript_ts, total):
     return bounds
 
 
-def snap_segments(segments, boundaries, total):
+def snap_segments(segments, boundaries, total, max_shift=10.0):
     """Move interior segment ends to the nearest sentence boundary (meaning shifts, not round numbers)."""
     if not boundaries or len(segments) < 2:
         return segments
     snapped, last = [], 0.0
-    for index, (end, bpm, caption) in enumerate(segments):
+    for index, (end, bpm, caption, *extra) in enumerate(segments):
         if index < len(segments) - 1:
             candidates = [b for b in boundaries if last + 1.0 < b < total - 1.0]
             if candidates:
-                end = min(candidates, key=lambda b: abs(b - end))
-            end = min(max(end, last + 1.0), total - 1.0) if total > 2.0 else end
-            snapped.append((end, bpm, caption))
+                best = min(candidates, key=lambda b: abs(b - end))
+                if abs(best - end) <= max_shift:
+                    end = best
+            # Leave at least 1 s for every segment still to come.
+            remaining = len(segments) - 1 - index
+            end = min(max(end, last + 1.0), total - remaining)
+            snapped.append((end, bpm, caption, *extra))
             last = end
         else:
-            snapped.append((end, bpm, caption))
+            snapped.append((end, bpm, caption, *extra))
     return snapped
 
 
@@ -176,10 +237,18 @@ class AceFlashSegmentPlanner:
             },
             "optional": {
                 "aligner_model": ("QWEN3_ASR_MODEL", {"tooltip": "Optional Qwen3-ForcedAligner (same loader node, qwen3_forced_aligner_0.6b file). Without it, sentence times are estimated by word proportion."}),
-                "max_new_tokens": ("INT", {"default": 1024, "min": 128, "max": 4096,
-                                           "tooltip": "Planner generation budget. The empty-think prefill makes it answer directly; 1024 is plenty for segment lists."}),
+                "max_new_tokens": ("INT", {"default": 4096, "min": 128, "max": 16384,
+                                           "tooltip": "Planner generation budget (like Generate Text max_length). Raise it when thinking is on \\u2014 reasoning tokens share this budget."}),
                 "seed": ("INT", {"default": 42, "min": 0, "max": 0xffffffffffffffff,
-                                 "tooltip": "Generation seed (greedy decoding is deterministic; kept for workflow reproducibility)."}),
+                                 "tooltip": "Generation seed. With temperature 0 decoding is greedy/deterministic; higher temperature samples."}),
+                "listen": ("BOOLEAN", {"default": False,
+                                       "tooltip": "Also give the planner the audio itself. Needs an audio-capable model in clip (Gemma 4 E2B/E4B); leave off for Qwen3.5."}),
+                "thinking": ("BOOLEAN", {"default": False,
+                                         "tooltip": "Let the model reason before answering (standard Generate Text thinking mode; uses the model's own chat template). Slower and needs a larger max_new_tokens, but planning quality is much better. Off = empty-think direct answer."}),
+                "temperature": ("FLOAT", {"default": 0.7, "min": 0.0, "max": 2.0, "step": 0.05,
+                                          "tooltip": "Sampling temperature like Generate Text (top_k 64, top_p 0.95, min_p 0.05, repetition_penalty 1.05). 0 = greedy deterministic."}),
+                "generate_segments": ("BOOLEAN", {"default": True,
+                                                  "tooltip": "On: plan segments internally as before. Off: only transcribe + align and return the timestamped transcript (segments output empty) \\u2014 for driving a separate standard Generate Text node with its own system prompt."}),
             },
         }
 
@@ -192,7 +261,8 @@ class AceFlashSegmentPlanner:
     CATEGORY = "model/conditioning/ace"
 
     def run(self, clip, asr_model, audio, context, target_segments,
-            aligner_model=None, max_new_tokens=1024, seed=42):
+            aligner_model=None, max_new_tokens=4096, seed=42, listen=False,
+            thinking=False, temperature=0.7, generate_segments=True):
         transcribe, align, align_words = _asr_modules()
         waveform = asr_waveform(audio["waveform"])
         rate = audio["sample_rate"]
@@ -204,13 +274,16 @@ class AceFlashSegmentPlanner:
                 try:
                     aligned = align(aligner_model, waveform, rate, text)
                 except Exception:
+                    logging.warning("[ACE Segment Planner] aligner failed, estimating sentence times", exc_info=True)
                     aligned = []
         transcript_ts = timestamped_transcript(text, aligned, total, align_words)
+        if not generate_segments:
+            return ("", transcript_ts)
 
         if target_segments and target_segments > 0:
             count_phrase = f"into exactly {target_segments} consecutive mood segments"
         else:
-            auto_max = max(2, min(8, int(total // 20) or 2))
+            auto_max = max(2, min(12, int(total // 20) or 2))
             count_phrase = (
                 "into consecutive mood segments \\u2014 choose the number yourself from the meaning shifts in the "
                 f"dialogue (2 to {auto_max} segments for a scene this length): one segment per clear tension or "
@@ -219,28 +292,69 @@ class AceFlashSegmentPlanner:
             )
         instr = (
             f"Split this dialogue scene {count_phrase} for film backing music. "
-            "For each segment output one line exactly in this format: <end_seconds>;<bpm>;<short English mood caption "
+            "For each segment output one line exactly in this format: <end_seconds>;<bpm>;<keyscale>;<short English mood caption "
             "for instrumental backing music, no vocals>. Ends are cumulative seconds from the start; the last end must be "
-            f"{total:.0f}. Base the segments on the meaning and tension of the dialogue, and place boundaries at "
-            "the sentence timestamps where the meaning shifts. Output ONLY the segment lines, nothing else."
+            f"{total:.0f}. The first field is only the cumulative end second, never a range like 0.0-15.8. Base the segments on the meaning and tension of the dialogue, and place boundaries at "
+            "the sentence timestamps where the meaning shifts. "
+            "Continuity is essential: all segments are ONE continuous film score, not separate tracks. First invent "
+            "one consistent score identity \\u2014 a core instrumentation palette, a tonal plan (a home key that may "
+            "modulate at major turns), optionally a recurring motif \\u2014 and keep that palette in EVERY caption. "
+            "Each caption must name what carries over from the previous segment and what changes, e.g. 'same low "
+            "pulsing strings and dark drone as before, tension rises with faster ostinato and distant brass'. "
+            "Musical rules \\u2014 obey them strictly; players and listeners cannot follow arbitrary jumps: "
+            "(1) TEMPO: keep the SAME bpm in neighbouring segments. If the rhythm (pulse / ostinato pattern) is preserved, "
+            "the tempo may only change by an exact multiple of two \\u2014 half-time or double-time metric modulation "
+            "(e.g. 90 -> 180 or 90 -> 45, where the beat divides exactly). If the rhythm itself changes, the tempo change "
+            "must be a mathematical metric modulation: new bpm = old bpm x (a) / (b) with small integers a and b (e.g. 3:2, "
+            "4:3, 2:3) through an equivalent shared subdivision, so both pulses interlock exactly at the boundary. Never an "
+            "arbitrary tempo move like 90 -> 103 or 128 -> 80. Arc the tension with density, register and tension instead "
+            "of tempo. "
+            "(2) KEY: change one musical parameter at a time \\u2014 if the tempo moves noticeably, the key stays; if the key "
+            "modulates, the tempo stays. Adjacent keys must be closely related: relative major/minor (same key signature), "
+            "dominant or subdominant direction (signature differs by one accidental), or parallel major/minor. Prepare every "
+            "modulation with a pivot chord named in the previous caption (e.g. 'ends on a G major dominant chord pivoting to "
+            "G minor'); hope turns prefer the relative major of the home minor \\u2014 same signature, no rough jump. Never stack "
+            "a distant key change on top of a tempo change. (3) Short segments (under about 20 seconds) keep the same key and "
+            "tempo and change only texture and density. (4) Every caption names the carry-over (same pulse rhythm, ostinato "
+            "pattern, drone note, instrumentation) and, when the next segment modulates, the pivot chord it ends on. "
+            "(5) TENSION: make each caption's tension unmistakable \\u2014 calm segments say sparse/quiet/soft/gentle, "
+            "tense segments say urgent/driving/intense/panic; the node turns these words into backing loudness "
+            "(calm quieter, tense louder: wide dynamics that follow the scene). "
+            "Output ONLY the segment lines, nothing else."
         )
+        if listen:
+            instr += ("\nThe audio of the scene is attached. Listen to the voices and noises; where the sound "
+                      "and the words disagree about tension, trust the sound.")
         if context.strip():
             instr += f"\nScene briefing: {context.strip()}"
-        prompt = ("<|im_start|>system\n" + SYSTEM + "<|im_end|>\n"
-                  f"<|im_start|>user\n{instr}\n\n{transcript_ts}<|im_end|>\n"
-                  "<|im_start|>assistant\n<think>\n\n</think>\n\n")
-        tokens = clip.tokenize(prompt)
+        # Standard Generate Text pathway: the model's own chat template with our
+        # system prompt (thinking on/off per field), audio attached only in listen mode.
+        tokens = clip.tokenize(f"{instr}\n\n{transcript_ts}", system_prompt=SYSTEM, thinking=thinking,
+                               min_length=1, skip_template=False, audio=audio if listen else None)
+        # Thinking shares the token budget with the answer: a small budget ends
+        # generation mid-reasoning and the parser finds nothing (silent 1-segment fallback).
+        budget = max(int(max_new_tokens), 4096) if thinking else int(max_new_tokens)
         with torch.inference_mode():
             mm.load_models_gpu([clip.patcher], force_full_load=True)
-            raw_ids = clip.generate(tokens, do_sample=False, max_length=max_new_tokens, seed=seed)
-        raw = clip.decode(raw_ids)
+            raw_ids = clip.generate(tokens, do_sample=temperature > 0, max_length=budget,
+                                    temperature=max(float(temperature), 0.01), top_k=64, top_p=0.95,
+                                    min_p=0.05, repetition_penalty=1.05, seed=seed)
+        raw_full = clip.decode(raw_ids)
+        truncated_thinking = thinking and "</think>" not in raw_full
+        raw = "" if truncated_thinking else _strip_thinking(raw_full)
         segments = parse_llm_segments(raw, total)
+        parsed_count = len(segments)
         if segments:
             segments = snap_segments(segments, sentence_boundaries(transcript_ts, total), total)
+        print(f"[ACE Segment Planner] generated {len(raw_ids)} tokens (thinking={thinking}, budget={budget}), "
+              f"parsed {parsed_count} segment(s)")
         if not segments:
+            hint = "\nOutput looks truncated inside thinking - raise max_new_tokens." if truncated_thinking else ""
+            logging.warning("[ACE Segment Planner] no usable segment lines, using one segment.%s LLM output:\n%s", hint, raw_full)
             caption = context.strip() or "Cinematic instrumental backing music, no vocals, no singing"
             if "no vocals" not in caption.lower():
                 caption += ", instrumental only, no vocals, no singing"
-            segments = [(total, 100, caption)]
-        lines = [f"{end:.1f};{bpm};{caption}" for end, bpm, caption in segments]
+            segments = [(total, 100, caption, "")]
+        lines = [f"{end:.1f};{bpm};{keyscale};{caption}" if keyscale else f"{end:.1f};{bpm};{caption}"
+                 for end, bpm, caption, keyscale in segments]
         return ("\n".join(lines), transcript_ts)

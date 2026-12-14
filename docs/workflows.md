@@ -81,22 +81,23 @@ a 50/50 blend can sound ghostly.
 
 ## accompaniment.json — generated score under a voice track
 
-Load Audio (voice/narration) → Trim Reference Audio → Segment Planner
-(this pack's bundled Qwen3-ASR Loader + forced aligner, Qwen3.5-9B CLIP reads the
-timestamped transcript and writes mood segments by meaning/tension; the
-timestamped transcript is previewed next to it) → Accompaniment node
-(generates instrumental backing per segment at its tempo, crossfades the
-joins, duck-mixes under your untouched voice) → `acemusic/accompaniment/result`;
+Load Audio (voice/narration) → Trim Reference Audio → Qwen3-ASR Transcribe +
+Align Transcript (this pack's bundled `qwen3_asr` engine; timestamped
+transcript previewed) → standard Generate Text node (system-prompt primitive
+wired into its `system_prompt` field; instruction primitive + transcript as
+prompt; writes mood segments by meaning/tension, thinking on by default) →
+Accompaniment node
+(generates instrumental backing ABC-continuously: an ABC fragment per
+segment, each opening with the previous segment's closing bars verbatim,
+conditioning assembled on one timeline before generation —
+`single_pass` renders once over it, `chunked` renders per segment and welds —
+duck-mixes under your untouched voice) → `acemusic/accompaniment/result`;
 the node's `backing` output (score alone, no voice) is saved next to it as
 `acemusic/accompaniment/backing`.
-Edit the planner's segment lines or its context/target_segments for your
-scene; defaults are the 5-chunk alert→crisis→hope→blackout→triumph arc of
-the bundled test dialogue. Optional `unify_second_pass` tick: pass-1 chunk
-latents are assembled into one timeline and re-rendered whole (SDEdit-style
-partial denoise), dissolving joins into one continuous backing.
-`unify_mode=concat_conditioning` (default) glues the per-chunk codes/caption
-embeddings onto that timeline with crossfaded latent joins; `whole_plan`
-regenerates one whole-scene plan instead. Alignment is chunk-level, not word-level. Experimental.
+Edit the instruction/system primitives or Generate Text's sampling/thinking
+for your scene; defaults are the 5-chunk alert→crisis→hope→blackout→triumph
+arc of the bundled test dialogue in the Accompaniment node's segment text.
+Alignment is chunk-level, not word-level. Experimental.
 
 ## two_audio_mix.json — mix two finished files (no model)
 

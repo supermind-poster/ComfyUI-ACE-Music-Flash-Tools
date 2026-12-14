@@ -8,7 +8,7 @@ from .nodes.hum_continue import AceFlashHumContinue
 from .nodes.latent_mashup import AceFlashLatentMashup
 from .nodes.mashup import AceFlashMashup
 from .nodes.plan_lock import AceFlashPlanLock
-from .nodes.qwen_asr import AceFlashQwen3ASRLoader, AceFlashQwen3ASRTranscribe
+from .nodes.qwen_asr import AceFlashAlign, AceFlashQwen3ASRLoader, AceFlashQwen3ASRTranscribe
 from .nodes.relyric import AceFlashReplaceLyrics
 from .nodes.retake import AceFlashRetake
 from .nodes.segment_planner import AceFlashSegmentPlanner
@@ -32,6 +32,7 @@ NODE_CLASS_MAPPINGS = {
     "AceFlashSegmentPlanner": AceFlashSegmentPlanner,
     "AceFlashQwen3ASRLoader": AceFlashQwen3ASRLoader,
     "AceFlashQwen3ASRTranscribe": AceFlashQwen3ASRTranscribe,
+    "AceFlashAlign": AceFlashAlign,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "AceFlashHumContinue": "ACE Music Flash Continue Hum",
@@ -46,8 +47,9 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "AceFlashLatentMashup": "ACE Music Flash Mashup Latents",
     "AceFlashAudioMix": "ACE Music Flash Mix Two Audios",
     "AceFlashDuckMix": "ACE Music Flash Duck Mix (voice sidechain)",
-    "AceFlashAccompaniment": "ACE Music Flash Accompaniment (chunked backing)",
+    "AceFlashAccompaniment": "ACE Music Flash Accompaniment (ABC-continuous backing)",
     "AceFlashSegmentPlanner": "ACE Music Flash Segment Planner (LLM mood segmentation)",
     "AceFlashQwen3ASRLoader": "ACE Music Flash Qwen3-ASR Loader",
     "AceFlashQwen3ASRTranscribe": "ACE Music Flash Qwen3-ASR Transcribe",
+    "AceFlashAlign": "ACE Music Flash Align Transcript",
 }

@@ -157,80 +157,155 @@ quiet_rms=float(residual[0,0,sr+sr//4:sr+sr//2].pow(2).mean().sqrt())
 assert quiet_rms > loud_rms * 3, (loud_rms, quiet_rms)
 
 # --- Accompaniment segment parsing ---
-from pkg.nodes.accompaniment import parse_segments, chunk_bounds
-# Last segment end (239.4s, planner-rounded) overshooting the audio (239.35s) clamps to the timeline
-_tl = int(round(239.35 * 48000))
-assert chunk_bounds(184.6, 239.4, 48000, _tl) == (int(round(184.6 * 48000)), _tl)
-assert chunk_bounds(0.0, 36.1, 48000, _tl) == (0, int(round(36.1 * 48000)))
+from pkg.nodes.accompaniment import parse_segments
 segs=parse_segments("10;90;tense intro\n25.5;120;build up\n", 30.0)
 assert [s["end"] for s in segs]==[10.0,25.5] and segs[1]["start"]==10.0 and segs[1]["bpm"]==120.0
-for bad in ["10;90", "x;90;cap", "10;90;\n5;90;backwards", "999;90;too long"]:
+segs4=parse_segments("10;90;D minor;Tense strings\n20;120;F major;Warm hope\n30;80;quiet; dark", 30.0)
+assert [s["keyscale"] for s in segs4]==["D minor", "F major", None] and segs4[2]["caption"]=="quiet;dark", segs4
+segsr=parse_segments("0.0-15.8;90;C minor;Low strings\n15.8-36.1;105;D minor;Rising", 40.0)
+assert [s["end"] for s in segsr]==[15.8, 36.1] and [s["keyscale"] for s in segsr]==["C minor", "D minor"], segsr
+# LLM normalisation: <think> leaks and out-of-order/duplicate ends are tolerated
+segsthink=parse_segments("<think>0-239;96;thinking aloud\n239;96;full range draft</think>\n36.1;96;C minor;Tense\n239.4;96;Eb major;Hope", 239.4)
+assert [s["end"] for s in segsthink]==[36.1, 239.4] and [s["start"] for s in segsthink]==[0.0, 36.1], segsthink
+segsorder=parse_segments("239.4;96;Eb major;Hope\n36.1;96;C minor;Tense\n36.1;96;C minor;Tense alt", 239.4)
+assert [s["end"] for s in segsorder]==[36.1, 239.4] and segsorder[0]["caption"]=="Tense alt", segsorder
+segsnobpm=parse_segments("36.1;96;C minor;Tense\n538;C minor dominant;Tempo remains steady, texture thins", 600.0)
+assert segsnobpm[1]["bpm"]==96.0 and segsnobpm[1]["keyscale"]=="C minor" and "dominant" in segsnobpm[1]["caption"], segsnobpm
+segsfirst=parse_segments("36.1;C minor;Tense opening", 60.0)
+assert segsfirst[0]["bpm"]==96.0 and segsfirst[0]["keyscale"]=="C minor", segsfirst
+segsclamp=parse_segments("10;90;First\n999;90;Overshoot\n2379;90;Scale typo", 30.0)
+assert [s["end"] for s in segsclamp]==[10.0, 30.0] and segsclamp[-1]["caption"]=="Scale typo", segsclamp
+for bad in ["10;90", "x;90;cap", "10;90;\n5;90;backwards"]:
     try:
         parse_segments(bad, 30.0); raise AssertionError(f"should fail: {bad!r}")
     except ValueError:
         pass
-# --- Accompaniment unify second-pass helpers ---
-from pkg.nodes.accompaniment import _unify_caption, _weighted_bpm, _sdedit_sigmas, _rms
+# --- Accompaniment ABC continuity helpers ---
+from pkg.nodes.accompaniment import _rms, _fix_backing_edges, _chunk_plan, _prepend_tail_bars, _append_head_bars, _trim_tail_bars, _shared_head_seconds
 assert _rms(torch.zeros(2, 3)) == 0.0 and abs(_rms(torch.tensor([3.0, 4.0])) - 3.5355339) < 1e-5
-import comfy.samplers as _samplers
-_segs = [{"start": 0.0, "end": 10.0, "bpm": 90.0, "caption": "Tense strings, instrumental only, no vocals, no singing"},
-         {"start": 10.0, "end": 30.0, "bpm": 120.0, "caption": "Urgent drums, instrumental only, no vocals, no singing"}]
-assert _weighted_bpm(_segs) == 110.0
-_cap = _unify_caption(_segs, "")
-assert _cap.startswith("Cinematic instrumental score arc: Tense strings; then Urgent drums"), _cap
-assert _cap.endswith("instrumental only, no vocals, no singing")
-assert _unify_caption(_segs, "One calm line") == "One calm line, instrumental only, no vocals, no singing"
-_orig_calc = _samplers.calculate_sigmas
-try:
-    _samplers.calculate_sigmas = lambda ms, sched, st: torch.arange(st, -1, -1).float()
-    _s_half = _sdedit_sigmas(None, 10, 0.5)
-    assert len(_s_half) == 11 and float(_s_half[0]) == 10.0 and float(_s_half[-1]) == 0.0, _s_half
-    _s_full = _sdedit_sigmas(None, 10, 1.0)
-    assert len(_s_full) == 11 and float(_s_full[0]) == 10.0
-finally:
-    _samplers.calculate_sigmas = _orig_calc
-
-# --- Accompaniment concat-conditioning assembly ---
-from pkg.nodes.accompaniment import _concat_conditioning_pass
+# Edge fix: 0.5s leading silence trimmed (music shifted to 0), trailing silence loop-filled, edge clicks faded
+_sr = 1000
+_tl = torch.zeros(1, 1, 3 * _sr)
+_tl[0, 0, _sr // 2:_sr // 2 + _sr] = 0.5 * torch.sin(torch.linspace(0, 40, _sr))
+_fixed = _fix_backing_edges(_tl, _sr)
+assert _fixed.shape == _tl.shape
+assert float(_fixed[0, 0, :100].abs().max()) > 0.05, "head silence not trimmed"  # sine now starts near sample 0
+assert float(_fixed[0, 0, -500:].pow(2).mean().sqrt()) > 0.05, "tail silence not filled"
+assert abs(float(_fixed[0, 0, 0])) < 0.2
+_f1 = "X:1\nM:4/4\nQ:1/4=90\nV: Ins clef=treble name=\"Ins\"\nK:Dm\nV: Ins\nD F A|D F A|E G B|E G B|"
+_f2 = "X:1\nM:4/4\nQ:1/4=120\nV: Ins clef=treble name=\"Ins\"\nK:F\nV: Ins\nF A c|F A c|"
+_merged = _prepend_tail_bars(_f2, _f1, 2)
+assert _merged.count("V: Ins") == 2 and "E G B|E G B|" in _merged and "F A c|F A c|" in _merged, _merged
+_appended = _append_head_bars(_f1, _f2, 1)
+assert _appended.count("V: Ins") == 2 and _appended.index("E G B|E G B|") < _appended.index("F A c|"), _appended
+assert _append_head_bars(_f1, _f2, 0) == _f1
+_trimmed = _trim_tail_bars(_f1, 2)
+assert _trimmed.count("V: Ins") == 2 and "D F A|D F A|" in _trimmed and "E G B" not in _trimmed, _trimmed
+assert "D F A|" in _trim_tail_bars(_f1, 99)  # keeps at least one bar
+assert _shared_head_seconds(_f1, {"start": 0.0, "end": 20.0, "bpm": 90.0}, {"start": 20.0, "end": 50.0, "bpm": 120.0}) == (4 * 60.0 / 90.0, 1)  # 3s blend -> 1 whole bar at 90bpm 4/4
+assert _shared_head_seconds(_f1, {"start": 0.0, "end": 20.0, "bpm": 90.0}, {"start": 20.0, "end": 50.0, "bpm": 120.0}, blend_seconds=6.0) == (2 * 4 * 60.0 / 90.0, 2)
+assert _shared_head_seconds(_f1, {"start": 0.0, "end": 20.0, "bpm": 90.0}, {"start": 20.0, "end": 50.0, "bpm": 120.0}, blend_seconds=0.0) == (0.0, 0)
+from pkg.nodes.accompaniment import _abc_nominal_seconds
+_bars, _nom = _abc_nominal_seconds(_f1)
+assert _bars == 4 and abs(_nom - 4 * 4 * 60.0 / 90.0) < 1e-6, (_bars, _nom)
+from pkg.nodes.accompaniment import _merge_abc_fragments, _assemble_timeline, _abc_key
+assert _abc_key("D minor") == "Dm" and _abc_key("F major") == "F" and _abc_key("C# minor") == "C#m" and _abc_key("Bb major") == "Bb"
+_merged_all = _merge_abc_fragments([(_f1, 90.0, "D minor"), (_f2, 120.0, "F major")])
+assert _merged_all.count("V: Ins") == 3 and "Q:1/4=120" in _merged_all and "K:F" in _merged_all, _merged_all
 _lat = [torch.zeros(1, 2, 4), torch.ones(1, 2, 4)]
-_conds = [
+_conds2 = [
     [[torch.zeros(2, 3), {"lyrics": torch.zeros(1, 3), "audio_codes": torch.tensor([[10, 11, 12, 13]])}]],
     [[torch.ones(3, 3), {"lyrics": torch.ones(2, 3), "audio_codes": torch.tensor([[20, 21, 22, 23]])}]],
 ]
-_whole, _cond2 = _concat_conditioning_pass(_lat, _conds, fps=10, overlap_seconds=0.2)
-assert _whole.shape == (1, 2, 6), _whole.shape
-assert torch.allclose(_whole[0, 0], torch.tensor([0.0, 0.0, 0.0, 1.0, 1.0, 1.0])), _whole[0, 0]
+_whole, _cond2 = _assemble_timeline(_lat, _conds2, [0, 2])
+assert _whole.shape == (1, 2, 6) and torch.allclose(_whole[0, 0], torch.tensor([0.0, 0.0, 0.0, 1.0, 1.0, 1.0])), _whole[0, 0]
 assert _cond2[0][1]["audio_codes"].tolist() == [[10, 11, 12, 21, 22, 23]], _cond2[0][1]["audio_codes"]  # switch at overlap midpoint
 assert _cond2[0][0].shape == (5, 3) and _cond2[0][1]["lyrics"].shape == (3, 3)
-_whole0, _cond20 = _concat_conditioning_pass(_lat, _conds, fps=10, overlap_seconds=0.0)
+_whole0, _cond20 = _assemble_timeline(_lat, _conds2, [0, 4])
 assert _whole0.shape == (1, 2, 8) and _cond20[0][1]["audio_codes"].tolist() == [[10, 11, 12, 13, 20, 21, 22, 23]]
+# Overlap curve variants: equal_power endpoints, early codes switch
+_whole_ep, _cond_ep = _assemble_timeline(_lat, _conds2, [0, 2], curve="equal_power")
+assert _whole_ep.shape == (1, 2, 6) and _cond_ep[0][1]["audio_codes"].tolist() == [[10, 11, 12, 21, 22, 23]]
+_whole_es, _cond_es = _assemble_timeline(_lat, _conds2, [0, 2], curve="early_switch")
+assert _cond_es[0][1]["audio_codes"].tolist() == [[10, 11, 20, 21, 22, 23]], _cond_es[0][1]["audio_codes"]
+# Stochastic conditioning blend: deterministic with seed, overlap codes come from prev or next segment
+_, _cond_st1 = _assemble_timeline(_lat, _conds2, [0, 2], curve="stochastic_linear", seed=42)
+_, _cond_st2 = _assemble_timeline(_lat, _conds2, [0, 2], curve="stochastic_linear", seed=42)
+_st_codes = _cond_st1[0][1]["audio_codes"].tolist()
+assert _cond_st2[0][1]["audio_codes"].tolist() == _st_codes
+assert _st_codes[0][:2] == [10, 11] and _st_codes[0][5] == 23 and _st_codes[0][2] in (12, 20) and _st_codes[0][3] in (13, 21), _st_codes
+# Overshoot: a middle latent longer than the nominal timeline must not overflow the buffer
+_lat_long = [torch.zeros(1, 2, 10), torch.ones(1, 2, 4)]
+_whole_ov, _cond_ov = _assemble_timeline(_lat_long, _conds2, [0, 2])
+assert _whole_ov.shape == (1, 2, 10), _whole_ov.shape
+# Conditioning-first assembly (single_pass): same timeline built without latents
+from pkg.nodes.accompaniment import _assemble_conditioning, _inherit_overlap_codes
+_cond_first, _whole_len = _assemble_conditioning(_conds2, [0, 2])
+assert _whole_len == 6 and _cond_first[0][1]["audio_codes"].tolist() == [[10, 11, 12, 21, 22, 23]]
+assert _cond_first[0][0].shape == (5, 3) and _cond_first[0][1]["lyrics"].shape == (3, 3)
+# Next segment inherits the previous segment's tail codes over the shared region
+_inherited = _inherit_overlap_codes(torch.tensor([[1, 2, 3, 4]]), torch.tensor([[9, 9, 8, 8]]), 2)
+assert _inherited.tolist() == [[3, 4, 8, 8]]
+assert _inherit_overlap_codes(torch.tensor([[1]]), torch.tensor([[9]]), 0).tolist() == [[9]]
+# end_trim: shared head inherits prev codes ending `anticipation` frames before prev end
+assert _inherit_overlap_codes(torch.tensor([[1, 2, 3, 4, 5, 6]]), torch.tensor([[9, 9, 9, 9]]), 2, end_trim=2).tolist() == [[3, 4, 9, 9]]
 
-# --- Accompaniment int8-attention contiguity guard ---
-from pkg.nodes.accompaniment import _contiguous_int8_attention
-import types as _types
-_real_ck = sys.modules.get("comfy_kitchen")
-fake_ck = _types.ModuleType("comfy_kitchen")
-_seen = {}
-def _pre(q, k, v, *a, **kw):
-    _seen["strides"] = (q.stride(-1), k.stride(-1), v.stride(-1))
-    return (q, k, v)
-fake_ck.prequantize_int8_attention = _pre
-sys.modules["comfy_kitchen"] = fake_ck
-try:
-    bad = torch.zeros(1, 8, 4, 2).transpose(2, 3)  # stride(-1) == 2, like the refiner q
-    assert bad.stride(-1) == 2
-    with _contiguous_int8_attention():
-        fake_ck.prequantize_int8_attention(bad, bad, bad)
-    assert _seen["strides"] == (1, 1, 1), _seen
-    assert fake_ck.prequantize_int8_attention is _pre  # restored after the guard
-finally:
-    if _real_ck is not None:
-        sys.modules["comfy_kitchen"] = _real_ck
-    else:
-        sys.modules.pop("comfy_kitchen", None)
+# Join alignment: second latent is the same signal starting 2 frames earlier than nominal offset
+from pkg.nodes.accompaniment import _aligned_offsets
+_g = torch.Generator().manual_seed(7)
+_signal = torch.randn(1, 3, 80, generator=_g)
+_lat_a, _lat_b = _signal[:, :, :40], _signal[:, :, 30:70]
+assert _aligned_offsets([_lat_a, _lat_b], [0, 32]) == [0, 30]
+# Downbeat alignment: pulse trains on downbeats (every 64 frames = 1 bar at 93.75bpm/25fps)
+from pkg.nodes.accompaniment import _beat_phase, _downbeat_offsets, _latent_flux, _meter_of, _bar_frames
+_prev_lat = torch.zeros(1, 1, 300); _prev_lat[0, 0, 10::64] = 1.0
+_cur_lat = torch.zeros(1, 1, 300); _cur_lat[0, 0, 30::64] = 1.0
+_phase, _score, _mean, _conf = _beat_phase(_latent_flux(_prev_lat), 93.75)
+assert _phase == 10 and _score > 2 * _mean and _conf >= 1.12, (_phase, _score, _mean, _conf)
+_chunks_db = [{"start": 0.0, "end": 8.0, "bpm": 93.75}, {"start": 8.0, "end": 16.0, "bpm": 93.75}]
+assert _downbeat_offsets([_prev_lat, _cur_lat], [0, 200], _chunks_db) == [0, 172]  # cur downbeat 30 -> lands on prev downbeat 202 abs
+assert _downbeat_offsets([_prev_lat], [0], _chunks_db[:1]) == [0]
+# Meters other than 4/4: 3/4 pulse train (bar = 48 frames at 93.75bpm), ABC M: parsing
+_lat34 = torch.zeros(1, 1, 300); _lat34[0, 0, 10::48] = 1.0
+_phase34, _s34, _m34, _c34 = _beat_phase(_latent_flux(_lat34), 93.75, beats_per_bar=3, beat_unit=4)
+assert _phase34 == 10, (_phase34, _s34, _m34, _c34)
+assert _meter_of("X:1\nM:3/4\nV: A\nC|") == (3, 4)
+assert _meter_of("X:1\nM:6/8\nV: A\nC|") == (6, 8)
+assert _meter_of("X:1\nM:7/8\nV: A\nC|") == (7, 8)
+assert _meter_of("X:1\nM:C\nV: A\nC|") == (4, 4)
+assert _meter_of("X:1\nV: A\nC|") == (4, 4)
+assert abs(_bar_frames(60.0, (3, 4)) - 75.0) < 1e-6 and abs(_bar_frames(60.0, (6, 8)) - 75.0) < 1e-6
+# Tension: explicit field parsing, caption heuristic, gain envelope shape
+from pkg.nodes.accompaniment import _caption_tension, _apply_tension_gain, parse_segments as _parse_segs
+_seg_t = _parse_segs("12;90;C minor;0.8;Urgent strings\n24;96;Same drone, calm and sparse", 24.0)
+assert _seg_t[0]["tension"] == 0.8 and _seg_t[0]["caption"] == "Urgent strings" and _seg_t[1]["tension"] is None
+assert _caption_tension("urgent driving crisis panic, intense attack") > 0.8
+assert _caption_tension("calm sparse quiet gentle soft") < 0.2
+_ones = torch.ones(1, 1, 10000)
+_gain_chunks = [{"start": 0.0, "end": 5.0, "bpm": 90, "tension": 0.0, "caption": ""},
+                {"start": 5.0, "end": 10.0, "bpm": 90, "tension": 1.0, "caption": ""}]
+_gained = _apply_tension_gain(_ones, 1000, _gain_chunks)
+assert abs(float(_gained[0, 0, 2500]) - 10 ** (-7 / 20)) < 0.03, float(_gained[0, 0, 2500])
+assert abs(float(_gained[0, 0, 7500]) - 10 ** (5 / 20)) < 0.04, float(_gained[0, 0, 7500])
+_plan = _chunk_plan({"start": 10.0, "end": 25.5, "bpm": 120.0, "caption": "Urgent drums"}, "D minor")
+assert "bpm: 120" in _plan and "duration: 15.5" in _plan and "keyscale: D minor" in _plan, _plan
+
+# (former single-pass/unify mode tests removed with those modes)
 
 # --- Segment planner parsing (LLM output -> Accompaniment format) ---
-from pkg.nodes.segment_planner import parse_llm_segments, timestamped_transcript, asr_waveform, sentence_boundaries, snap_segments
+from pkg.nodes.segment_planner import parse_llm_segments, timestamped_transcript, asr_waveform, sentence_boundaries, snap_segments, _strip_thinking
+assert _strip_thinking("<think>reasoning here</think>\n30;90;Tense strings") == "\n30;90;Tense strings"
+assert _strip_thinking("30;90;Tense strings") == "30;90;Tense strings"
+# Planner transcript-only mode (for external Generate Text): no LLM call, empty segments
+import pkg.nodes.segment_planner as _sp
+_real_modules_fn = _sp._asr_modules
+_sp._asr_modules = lambda: (lambda m, w, r: ("One sentence. Two here!", "Russian"), lambda m, w, r, t: [], lambda t: t.split())
+try:
+    _segs_out, _transcript_out = _sp.AceFlashSegmentPlanner().run(
+        object(), "M", {"waveform": torch.zeros(1, 1, 48000), "sample_rate": 48000}, "", 0, generate_segments=False)
+    assert _segs_out == "" and _transcript_out.startswith("[0.0-]") and "Two here" in _transcript_out, (_segs_out, _transcript_out)
+finally:
+    _sp._asr_modules = _real_modules_fn
 _bounds = sentence_boundaries("[0.0-10.0] a.\n[10.0-25.5] b.\n[27.0-] c.", 40.0)
 assert _bounds == [10.0, 25.5, 40.0], _bounds
 _snapped = snap_segments([(24.0, 90, "x"), (40.0, 100, "y")], _bounds, 40.0)
@@ -248,7 +323,13 @@ raw = "noise line\n40;90;Tense strings build\n85;120;Urgent crisis, heavy drums\
 segs = parse_llm_segments(raw, 200.0)
 assert [s[0] for s in segs] == [40.0, 85.0, 120.0, 200.0], segs
 assert segs[0][2].endswith("instrumental only, no vocals, no singing")
+segs4=parse_llm_segments("30;90;D minor;Tense strings\n60;120;F major;Warm hope", 100.0)
+assert [s[3] for s in segs4]==["D minor", "F major"] and segs4[-1][0]==100.0, segs4
+segsr=parse_llm_segments("0.0-15.8;90;C minor;Low strings\n15.8-36.1;105;Rising", 100.0)
+assert [s[0] for s in segsr]==[15.8, 100.0] and segsr[0][3]=="C minor", segsr
 assert parse_llm_segments("no lines here", 100.0) == []
+segsmb=parse_llm_segments("30;90;Tense strings\n60;C minor dominant;Tempo remains steady", 100.0)
+assert segsmb[1][1]==90 and segsmb[1][3]=="C minor" and "dominant" in segsmb[1][2], segsmb
 ts = timestamped_transcript("One sentence. Two here!", [], 10.0, lambda t: t.split())
 assert ts.startswith("[0.0-]") and "[5.0-] Two here" in ts, ts
 # --- Bundled Qwen3-ASR nodes ---
@@ -266,6 +347,9 @@ if _names:
     qa.load_qwen3_asr = lambda path: _got.update(path=path) or "MODEL"
     out, = qa.AceFlashQwen3ASRLoader().run(_names[0])
     assert out == "MODEL" and _got["path"].endswith(_names[0]), _got
+qa._asr_modules = lambda: (None, lambda m, w, r, t: [("One", 0.0, 0.3), ("sentence.", 0.3, 0.8), ("Two", 1.0, 1.2), ("here!", 1.2, 1.6)], lambda t: t.split())
+_out, = qa.AceFlashAlign().run({"waveform": torch.zeros(1, 1, 48000), "sample_rate": 48000}, "One sentence. Two here!", "ALIGNER")
+assert _out.startswith("[0.0-0.8] One sentence.") and "[1.0-1.6] Two here!" in _out, _out
 from pkg.nodes.segment_planner import _asr_modules
 _tr, _al, _words = _asr_modules()
 assert "qwen3_asr.asr" in _tr.__module__ and "qwen3_asr.align" in _al.__module__, (_tr.__module__, _al.__module__)

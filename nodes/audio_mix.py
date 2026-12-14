@@ -37,13 +37,9 @@ def mix_waveforms(a_wave, a_rate, b_wave, b_rate, mode, gain_a_db, gain_b_db, no
             head = torch.cos(ramp * math.pi / 2) * a[..., :length] + torch.sin(ramp * math.pi / 2) * b[..., :length]
         else:
             head = torch.sin(ramp * math.pi / 2) * a[..., :length] + torch.cos(ramp * math.pi / 2) * b[..., :length]
-        # The crossfade spans the overlap; a longer input continues alone after it.
-        parts = [head]
-        if a.shape[-1] > length:
-            parts.append(a[..., length:])
-        if b.shape[-1] > length:
-            parts.append(b[..., length:])
-        out = torch.cat(parts, dim=-1) if len(parts) > 1 else head
+        # Only the incoming track continues; the faded-out one must not return.
+        incoming = b if mode == "crossfade_a_to_b" else a
+        out = torch.cat([head, incoming[..., length:]], dim=-1)
     else:
         raise ValueError(f"Unknown audio mix mode {mode}")
     if normalize:
@@ -60,7 +56,7 @@ class AceFlashAudioMix:
         return {"required": {
             "audio_a": ("AUDIO", {"tooltip": "First audio file (Load Audio). Its sample rate wins."}),
             "audio_b": ("AUDIO", {"tooltip": "Second audio file (Load Audio). Resampled to audio_a\u0027s rate if needed."}),
-            "mode": (["mix", "crossfade_a_to_b", "crossfade_b_to_a"], {"tooltip": "mix: both play from time zero (output = longer file). crossfades: equal-power transition across the overlap; a longer input continues alone afterwards."}),
+            "mode": (["mix", "crossfade_a_to_b", "crossfade_b_to_a"], {"tooltip": "mix: both play from time zero (output = longer file). crossfades: equal-power transition across the overlap; the incoming track continues alone if it is longer."}),
             "gain_a_db": ("FLOAT", {"default": 0.0, "min": -60.0, "max": 24.0, "step": 0.1, "tooltip": "Gain for audio_a in decibels (0 = unity, negative = quieter)."}),
             "gain_b_db": ("FLOAT", {"default": 0.0, "min": -60.0, "max": 24.0, "step": 0.1, "tooltip": "Gain for audio_b in decibels (0 = unity, negative = quieter)."}),
             "normalize": ("BOOLEAN", {"default": True, "tooltip": "Scale the mix down to 0.99 peak if the summed signal would clip."}),

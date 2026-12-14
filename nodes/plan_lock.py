@@ -6,6 +6,8 @@ a supplied one) and then overwrites the lines you lock, from explicit widgets
 or from the reference score. That is the precision lever for covers, remixes
 and any generation where the tempo or key must not drift.
 """
+import re
+
 import torch
 
 import comfy.model_management as mm
@@ -56,8 +58,14 @@ class AceFlashPlanLock:
         tokens = clip.tokenize(caption, lyrics=lyrics, duration=duration, seed=seed, plan=plan,
                                loop_depth=loop_depth)
         model, device = prepare_clip(clip, tokens)
+        # Core's _plan always writes tokens["duration"] into the plan, so to keep
+        # the supplied plan's duration it has to be put there beforehand.
+        if not lock_duration:
+            own = re.search(r"(?m)^duration:\s*(\d+(?:\.\d+)?)\s*$", plan)
+            if own:
+                tokens["duration"] = float(own[1])
         with torch.inference_mode(), mm.cuda_device_context(device), comfy.ops.use_quantized_matmul(model, device):
-            full, meta = model._plan(tokens)
+            full, _meta = model._plan(tokens)
         body = full.removeprefix("<think>").removesuffix("</think>").strip()
 
         overrides = {}
@@ -70,6 +78,4 @@ class AceFlashPlanLock:
         if timesignature > 0:
             overrides["timesignature"] = timesignature
         body = apply_plan_overrides(body, overrides)
-        if not lock_duration and meta.get("duration") is not None:
-            body = apply_plan_overrides(body, {"duration": meta["duration"]})
         return (body,)

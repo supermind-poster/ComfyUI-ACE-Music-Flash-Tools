@@ -7,9 +7,12 @@ same string Drama3 uses, so models are interchangeable between packs.
 """
 import os
 
+import torch
+
 import folder_paths
 
 from ..qwen3_asr.asr import LANGUAGES, load_qwen3_asr, transcribe
+from .segment_planner import _asr_modules, asr_waveform, timestamped_transcript
 
 if "asr" not in folder_paths.folder_names_and_paths:
     folder_paths.add_model_folder_path("asr", os.path.join(folder_paths.models_dir, "asr"))
@@ -68,3 +71,35 @@ class AceFlashQwen3ASRTranscribe:
                    for waveform in audio["waveform"]]
         return ("\n".join(text for text, _ in results),
                 ",".join(dict.fromkeys(found for _, found in results if found)))
+
+
+class AceFlashAlign:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "audio": ("AUDIO", {"tooltip": "Audio the text belongs to (same clip the transcript was made from)."}),
+                "text": ("STRING", {"tooltip": "Plain transcript text (e.g. from ACE Music Flash Qwen3-ASR Transcribe)."}),
+                "aligner_model": ("QWEN3_ASR_MODEL", {"tooltip": "Qwen3-ForcedAligner from ACE Music Flash Qwen3-ASR Loader (qwen3_forced_aligner_0.6b file in models/asr). Times every word; on failure sentence times fall back to word-proportion estimates."}),
+            }
+        }
+
+    DESCRIPTION = "Times a transcript against its audio with Qwen3-ForcedAligner and returns a timestamped transcript ('[start-end] sentence' lines) \\u2014 the timing backbone for segment planning (e.g. feeding a Generate Text node that writes Accompaniment segments). Without a working aligner, sentence starts are estimated by word proportion."
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("transcript",)
+    OUTPUT_TOOLTIPS = ("Timestamped transcript: one '[start-end] sentence' line per sentence, ready to feed a planner/Generate Text prompt.",)
+    FUNCTION = "run"
+    CATEGORY = "audio/ace_music_flash"
+
+    def run(self, audio, text, aligner_model):
+        _, align_fn, align_words = _asr_modules()
+        waveform = asr_waveform(audio["waveform"])
+        rate = audio["sample_rate"]
+        total = waveform.shape[-1] / rate
+        aligned = []
+        try:
+            with torch.inference_mode():
+                aligned = align_fn(aligner_model, waveform, rate, text)
+        except Exception:
+            aligned = []
+        return (timestamped_transcript(text, aligned, total, align_words),)

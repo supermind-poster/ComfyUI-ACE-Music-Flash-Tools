@@ -13,7 +13,8 @@ _REST_BAR_RE = re.compile(r"\s*(z|Z)\d*\s*")
 
 
 def clean_abc(abc):
-    return abc.replace("\r\n", "\n").replace("```", "").replace("<abc>", "").replace("</abc>", "").strip() + "\n"
+    abc = re.sub(r"```[A-Za-z]*", "", abc)  # also drops the language tag
+    return abc.replace("\r\n", "\n").replace("<abc>", "").replace("</abc>", "").strip() + "\n"
 
 
 def strip_chords(abc):

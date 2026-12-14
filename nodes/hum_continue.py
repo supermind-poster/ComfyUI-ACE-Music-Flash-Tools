@@ -4,7 +4,7 @@ import torch
 import comfy.model_management as mm
 import comfy.ops
 from .score import apply_plan_overrides, fill_plan, open_score, plan_for_score, score_metas
-from .score_tools import trim_trailing_empty_bars
+from .score_tools import clean_abc, trim_trailing_empty_bars
 
 
 class AceFlashHumContinue:
@@ -39,7 +39,9 @@ class AceFlashHumContinue:
 
     def run(self, clip, hum_abc, caption, lyrics, duration, seed,
             plan="", loop_depth=2, max_abc_tokens=8192, trim_silence_bars=True):
-        source = trim_trailing_empty_bars(hum_abc) if trim_silence_bars else hum_abc
+        source = clean_abc(hum_abc)
+        if trim_silence_bars:
+            source = trim_trailing_empty_bars(source)
         head = open_score(source)
         model, tokens, device = plan_for_score(clip, head, caption, lyrics, duration, seed,
                                                plan=plan, loop_depth=loop_depth)

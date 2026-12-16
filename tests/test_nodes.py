@@ -295,6 +295,27 @@ assert abs(float(_gained[0, 0, 7500]) - 10 ** (5 / 20)) < 0.04, float(_gained[0,
 _plan = _chunk_plan({"start": 10.0, "end": 25.5, "bpm": 120.0, "caption": "Urgent drums"}, "D minor")
 assert "bpm: 120" in _plan and "duration: 15.5" in _plan and "keyscale: D minor" in _plan, _plan
 
+# --- Seamless auto-anchors (stubbed LM: bridges at every boundary + 'end') ---
+from pkg.nodes.seamless import generate_anchors, parse_bars, BRIDGE_BARS
+class _StubTok:
+    class lm:
+        @staticmethod
+        def decode(ids, skip_special_tokens=False):
+            return "V: Vocal\nA B c d|A B c d|\nV: Ins\nE F g a|E F g a|"
+_tokens = {"chat": "CHAT", "plan": "PLAN", "tokenizer": _StubTok()}
+class _StubLM:
+    def _plan(self, tokens):
+        return (tokens["plan"], {})
+    def _run_stage(self, tokens, prefix, stage, limit, seed):
+        return [0]
+_auto = generate_anchors(_StubLM(), lambda i, abc: _tokens, "HEADER\n", lambda i: [], 3, 42)
+assert sorted(k for k in _auto if k != "end") == [2, 3], _auto
+assert "end" in _auto and len(_auto["end"]["Vocal"]) == BRIDGE_BARS
+assert _auto[2]["Ins"] == ["E F g a", "E F g a"], _auto[2]
+# Manual anchors keep priority when merged (as render_seamless does)
+_manual = {2: {"Vocal": ["x"], "Ins": ["y"]}}
+assert {**_auto, **_manual}[2]["Vocal"] == ["x"]
+
 # (former single-pass/unify mode tests removed with those modes)
 
 # --- Segment planner parsing (LLM output -> Accompaniment format) ---

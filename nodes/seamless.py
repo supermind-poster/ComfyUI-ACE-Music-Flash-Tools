@@ -180,8 +180,54 @@ def fill_segment(lm, tokens, prefix, anchor, changes, count, target, candidates,
     return best
 
 
+BRIDGE_BARS = 2
+
+
+def generate_anchors(lm, tokenize, score, boundary_changes, n, seed):
+    """Auto-anchors: a short transition score (BRIDGE_BARS bars per voice) at every
+    boundary, written as the opening of the segment it leads into, conditioned on
+    that segment's caption/plan and its K:/Q: changes. Both sides of a join then
+    share identical notation — the previous segment is chosen by junction_cost to
+    lead into the bridge (fill_segment's target), the next one starts verbatim from
+    it — so the renders meet without a seam. The LM is causal, so this is the
+    'both directions' fill: backward is achieved by selection, forward by
+    continuation. Rests pad any bars the LM fails to write. Returns {key: bars},
+    keys 2..n (segment number, 1-based) and 'end'."""
+    def bridge(tokens, changes):
+        lines = []
+        for v in VOICES:
+            lines.append(f"V: {v}")
+            lines += changes
+        head = "\n".join(lines) + "\n"
+        plan, _ = lm._plan(tokens)
+        prefix = tokens["chat"] + plan + "\n<abc>\n" + score + head
+        new = {v: [] for v in VOICES}
+        failures = attempt = 0
+        while min(len(new[v]) for v in VOICES) < BRIDGE_BARS and failures < 3:
+            written = block(new) if new["Vocal"] else ""
+            ids = lm._run_stage(tokens, prefix + (written or head), "abc", 1024, seed + 101 * attempt)
+            got = parse_bars(tokens["tokenizer"].lm.decode(ids, skip_special_tokens=False),
+                             "Ins" if written else "Vocal")
+            add = min(len(got["Vocal"]), len(got["Ins"]), BRIDGE_BARS - min(len(new[v]) for v in VOICES))
+            failures += not add
+            attempt += 1
+            for v in VOICES:
+                new[v] += got[v][:add]
+        missing = BRIDGE_BARS - min(len(new[v]) for v in VOICES)
+        if missing:
+            print(f"[ACE Seamless] WARNING: bridge missing {missing} bar(s), padded with rests")
+        return {v: new[v] + ["Z"] * missing for v in VOICES}
+
+    anchors = {}
+    for i in range(1, n):
+        anchors[i + 1] = bridge(tokenize(i, ""), boundary_changes(i))
+    anchors["end"] = bridge(tokenize(n - 1, ""), [])
+    return anchors
+
+
 def render_seamless(clip, model, vae, audio, segments, seed, steps, keyscale, blend_seconds, overlap_curve,
-                    window, music_gain_db, duck_depth, voice_gain_db, transition, anchors, candidates):
+                    window, music_gain_db, duck_depth, voice_gain_db, transition, anchors, candidates,
+                    auto_anchors=False):
     voice = audio["waveform"]
     voice = voice[None] if voice.ndim == 2 else voice
     rate = audio["sample_rate"]
@@ -215,16 +261,26 @@ def render_seamless(clip, model, vae, audio, segments, seed, steps, keyscale, bl
              'V: Vocal clef=treble name="Vocal Melody" snm="Vocal"\n'
              'V: Ins clef=treble name="Ins Melody" snm="Inst."\n'
              f"K:{_abc_key(keys[0])}\n")
+    def boundary_changes(i):
+        """K:/Q: lines segment i introduces at its boundary (key/tempo vs previous)."""
+        changes = []
+        if i and keys[i] != keys[i - 1]:
+            changes.append(f"K:{_abc_key(keys[i])}")
+        if i and chunks[i]["bpm"] != chunks[i - 1]["bpm"]:
+            changes.append(f"Q:1/4={chunks[i]['bpm']:g}")
+        return changes
+
     with torch.inference_mode(), mm.cuda_device_context(device), comfy.ops.use_quantized_matmul(lm, device):
+        if auto_anchors:
+            # Auto-generated bridges at every boundary; manual anchors keep priority.
+            anchors = {**generate_anchors(lm, tokenize, score, boundary_changes, len(chunks), seed), **anchors}
+            print(f"[ACE Seamless] auto-anchors: {len(anchors)} bridge(s)")
+
         # 1) One score, grown segment by segment.
         for i, chunk in enumerate(chunks):
             tokens = tokenize(i, "")
             plan, _ = lm._plan(tokens)
-            changes = []
-            if i and keys[i] != keys[i - 1]:
-                changes.append(f"K:{_abc_key(keys[i])}")
-            if i and chunk["bpm"] != chunks[i - 1]["bpm"]:
-                changes.append(f"Q:1/4={chunk['bpm']:g}")
+            changes = boundary_changes(i)
             target = anchors.get(i + 2) if i + 1 < len(chunks) else anchors.get("end")
             ending = anchors.get("end") if i + 1 == len(chunks) else None
             count = counts[i] - (len(ending["Vocal"]) if ending else 0)
@@ -254,7 +310,17 @@ def render_seamless(clip, model, vae, audio, segments, seed, steps, keyscale, bl
                 stalls = 0 if new else stalls + 1
                 attempt += 1
                 if stalls >= 5:
-                    raise ValueError(f"Segment {i + 1}: the model keeps ending the song early; try another seed")
+                    # A long prefix biases the LM into ending the song immediately
+                    # (EOS before any token). Do not abort the whole render: keep the
+                    # code timeline complete with silence, so the missing segment
+                    # renders quiet and the rest of the score stays intact.
+                    missing = edges[i] - len(codes)
+                    if missing > 0:
+                        pad = (codes[-256:] * (missing // 256 + 1))[:missing]
+                        print(f"[ACE Seamless] WARNING: segment {i + 1} ends early; padding {missing} frames of "
+                              f"code-silence (another seed may fill it)")
+                        codes += pad
+                    break
             print(f"[ACE Seamless] codes {i + 1}/{len(chunks)}: {len(codes)} frames")
 
     # 3) Text conditioning per segment around the shared codes.

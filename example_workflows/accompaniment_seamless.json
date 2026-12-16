@@ -1,19 +1,19 @@
 {
   "id": "d198ab59-4d6d-4415-9b22-fb9ff6506a2c",
   "revision": 0,
-  "last_node_id": 20,
-  "last_link_id": 30,
+  "last_node_id": 42,
+  "last_link_id": 67,
   "nodes": [
     {
       "id": 1,
       "type": "CheckpointLoaderSimple",
       "pos": [
-        0,
-        0
+        -40,
+        -120
       ],
       "size": [
         340,
-        98
+        100
       ],
       "flags": {},
       "order": 0,
@@ -88,7 +88,7 @@
         null
       ],
       "widgets_values_named": {
-        "audio": "test hum (danger volume level).mp3",
+        "audio": "timeline.opus",
         "upload": null
       }
     },
@@ -104,9 +104,11 @@
         320
       ],
       "flags": {},
-      "order": 2,
+      "order": 7,
       "mode": 0,
       "properties": {
+        "aux_id": "supermind-poster/ComfyUI-ACE-Music-Flash-Tools",
+        "ver": "15d2ce83bdd227bdf0371309d9cad641ab2ad5a5",
         "Node name for S&R": "AceFlashAudioTrim"
       },
       "inputs": [
@@ -114,48 +116,6 @@
           "name": "audio",
           "type": "AUDIO",
           "link": 1
-        },
-        {
-          "name": "mode",
-          "type": "COMBO",
-          "widget": {
-            "name": "mode"
-          }
-        },
-        {
-          "name": "start_seconds",
-          "type": "FLOAT",
-          "widget": {
-            "name": "start_seconds"
-          }
-        },
-        {
-          "name": "end_seconds",
-          "type": "FLOAT",
-          "widget": {
-            "name": "end_seconds"
-          }
-        },
-        {
-          "name": "threshold_db",
-          "type": "FLOAT",
-          "widget": {
-            "name": "threshold_db"
-          }
-        },
-        {
-          "name": "pad_seconds",
-          "type": "FLOAT",
-          "widget": {
-            "name": "pad_seconds"
-          }
-        },
-        {
-          "name": "normalize_peak",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "normalize_peak"
-          }
         }
       ],
       "outputs": [
@@ -163,7 +123,6 @@
           "name": "audio",
           "type": "AUDIO",
           "links": [
-            3,
             8,
             25,
             26
@@ -177,17 +136,17 @@
       ],
       "widgets_values": [
         "silence_both",
-        0.0,
-        0.0,
-        -40.0,
+        0,
+        0,
+        -40,
         0.25,
         false
       ],
       "widgets_values_named": {
         "mode": "silence_both",
-        "start_seconds": 0.0,
-        "end_seconds": 0.0,
-        "threshold_db": -40.0,
+        "start_seconds": 0,
+        "end_seconds": 0,
+        "threshold_db": -40,
         "pad_seconds": 0.25,
         "normalize_peak": false
       }
@@ -204,26 +163,19 @@
         100
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "properties": {
+        "aux_id": "supermind-poster/ComfyUI-ACE-Music-Flash-Tools",
+        "ver": "15d2ce83bdd227bdf0371309d9cad641ab2ad5a5",
         "Node name for S&R": "AceFlashQwen3ASRLoader"
       },
-      "inputs": [
-        {
-          "name": "model_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "model_name"
-          }
-        }
-      ],
+      "inputs": [],
       "outputs": [
         {
-          "name": "QWEN3_ASR_MODEL",
+          "name": "model",
           "type": "QWEN3_ASR_MODEL",
           "links": [
-            2,
             24
           ]
         }
@@ -247,7 +199,7 @@
         220
       ],
       "flags": {},
-      "order": 5,
+      "order": 10,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -276,17 +228,19 @@
       "id": 7,
       "type": "AceFlashAccompaniment",
       "pos": [
-        800,
-        0
+        740,
+        -30
       ],
       "size": [
-        420,
-        560
+        450,
+        570
       ],
       "flags": {},
-      "order": 6,
+      "order": 14,
       "mode": 0,
       "properties": {
+        "aux_id": "supermind-poster/ComfyUI-ACE-Music-Flash-Tools",
+        "ver": "15d2ce83bdd227bdf0371309d9cad641ab2ad5a5",
         "Node name for S&R": "AceFlashAccompaniment"
       },
       "inputs": [
@@ -316,91 +270,7 @@
           "widget": {
             "name": "segments"
           },
-          "link": 22
-        },
-        {
-          "name": "seed",
-          "type": "INT",
-          "widget": {
-            "name": "seed"
-          }
-        },
-        {
-          "name": "steps",
-          "type": "INT",
-          "widget": {
-            "name": "steps"
-          }
-        },
-        {
-          "name": "keyscale",
-          "type": "STRING",
-          "widget": {
-            "name": "keyscale"
-          }
-        },
-        {
-          "name": "blend_strength",
-          "type": "FLOAT",
-          "widget": {
-            "name": "blend_strength"
-          }
-        },
-        {
-          "name": "blend_seconds",
-          "type": "FLOAT",
-          "widget": {
-            "name": "blend_seconds"
-          }
-        },
-        {
-          "name": "generation",
-          "type": "COMBO",
-          "widget": {
-            "name": "generation"
-          }
-        },
-        {
-          "name": "overlap_curve",
-          "type": "COMBO",
-          "widget": {
-            "name": "overlap_curve"
-          }
-        },
-        {
-          "name": "window",
-          "type": "COMBO",
-          "widget": {
-            "name": "window"
-          }
-        },
-        {
-          "name": "music_gain_db",
-          "type": "FLOAT",
-          "widget": {
-            "name": "music_gain_db"
-          }
-        },
-        {
-          "name": "duck_depth",
-          "type": "FLOAT",
-          "widget": {
-            "name": "duck_depth"
-          }
-        },
-        {
-          "name": "voice_gain_db",
-          "type": "FLOAT",
-          "widget": {
-            "name": "voice_gain_db"
-          }
-        },
-        {
-          "name": "transition",
-          "type": "COMBO",
-          "widget": {
-            "name": "transition"
-          }
+          "link": 39
         }
       ],
       "outputs": [
@@ -422,25 +292,31 @@
           "links": [
             16
           ]
+        },
+        {
+          "name": "abc",
+          "type": "STRING",
+          "links": null
         }
       ],
       "widgets_values": [
-        "36.1;96;C minor;Tense cinematic underscore, low pulsing strings and deep drone on C, ticking percussion like a countdown clock, steadily rising suspense, instrumental only, no vocals, no singing\n84.9;96;C minor;Same pulsing strings, C drone and ticking percussion as before, denser ostinato into urgent crisis, heavy taiko hits and brass stabs, ends on an Eb major chord, instrumental only, no vocals, no singing\n130.2;96;Eb major;Same string body pivoting through the Eb major chord into the relative major, dramatic tension turning to fragile hope, solo piano over the dark drone, hesitant then determined swell, instrumental only, no vocals, no singing\n184.6;96;Eb major;Same piano and drone easing back, suspense and dread, sparse piano notes and tremolo strings like a storm front, distant pulsing rhythm, ends on a Bb major dominant chord, instrumental only, no vocals, no singing\n239.4;96;Eb major;Same strings and piano opening out through the Bb dominant back to Eb major, triumphant resolution, warm heroic brass and soaring strings, calm confident landing mood, emotional release, instrumental only, no vocals, no singing",
+        "36.1;90;Tense cinematic underscore, low pulsing strings and deep drone, ticking percussion like a countdown clock, steadily rising suspense, instrumental only, no vocals, no singing\n84.9;120;Urgent crisis music, driving ostinato strings, heavy taiko hits, brass stabs, fast-building panic tension, instrumental only, no vocals, no singing\n130.2;95;Dramatic tension turning to fragile hope, solo piano and strings over a dark drone, hesitant then determined swell, instrumental only, no vocals, no singing\n184.6;80;Suspense and dread, sparse piano notes, tremolo strings like a storm front, distant pulsing rhythm, instrumental only, no vocals, no singing\n239.4;100;Triumphant resolution, warm heroic brass and choir pads, soaring strings, calm confident landing mood, emotional release, instrumental only, no vocals, no singing",
         42,
         "fixed",
         15,
         "D minor",
-        0.75,
-        3.0,
+        0.45,
+        3,
         "seamless",
         "linear_mid",
         "centered",
-        -12.0,
+        -12,
         0.65,
-        0.0,
+        0,
         "none",
         "",
-        8
+        8,
+        true
       ],
       "widgets_values_named": {
         "segments": "36.1;90;Tense cinematic underscore, low pulsing strings and deep drone, ticking percussion like a countdown clock, steadily rising suspense, instrumental only, no vocals, no singing\n84.9;120;Urgent crisis music, driving ostinato strings, heavy taiko hits, brass stabs, fast-building panic tension, instrumental only, no vocals, no singing\n130.2;95;Dramatic tension turning to fragile hope, solo piano and strings over a dark drone, hesitant then determined swell, instrumental only, no vocals, no singing\n184.6;80;Suspense and dread, sparse piano notes, tremolo strings like a storm front, distant pulsing rhythm, instrumental only, no vocals, no singing\n239.4;100;Triumphant resolution, warm heroic brass and choir pads, soaring strings, calm confident landing mood, emotional release, instrumental only, no vocals, no singing",
@@ -449,12 +325,17 @@
         "steps": 15,
         "keyscale": "D minor",
         "blend_strength": 0.45,
-        "generation": "chunked",
-        "music_gain_db": -12.0,
+        "blend_seconds": 3,
+        "generation": "seamless",
+        "overlap_curve": "linear_mid",
+        "window": "centered",
+        "music_gain_db": -12,
         "duck_depth": 0.65,
-        "voice_gain_db": 0.0,
-        "blend_seconds": 3.0,
-        "overlap_curve": "linear_mid"
+        "voice_gain_db": 0,
+        "transition": "none",
+        "anchors": "",
+        "candidates": 8,
+        "auto_anchors": true
       }
     },
     {
@@ -466,10 +347,10 @@
       ],
       "size": [
         360,
-        122
+        200
       ],
       "flags": {},
-      "order": 7,
+      "order": 16,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -515,15 +396,18 @@
       "flags": {
         "collapsed": false
       },
-      "order": 8,
+      "order": 3,
       "mode": 0,
+      "properties": {},
       "inputs": [],
       "outputs": [],
       "title": "Accompaniment — epic music under a voice track",
-      "properties": {},
       "widgets_values": [
         "# Accompaniment — epic music under a voice track\n\n**Goal:** keep your voice/premix recording untouched and generate instrumental backing under it, chunk by chunk with a mood arc (tension -> crisis -> hope -> dread -> triumph).\n\n**You set:** the voice file in Load Audio (copy it into ComfyUI/input first; the default below is timeline.opus), then read the ASR transcript preview and rewrite the Accompaniment node's `segments` (end_seconds;bpm;caption per line) to your scene's timings and moods. Seed/steps/gains as usual.\n\n**Flow:** Trim Reference Audio cleans silence edges -> Qwen3-ASR Transcribe + Align (this pack's Qwen3-ASR Loader + forced aligner, models/asr; Qwen3.5-9B CLIP) transcribes/times the voice (previewed as timestamped transcript) -> Generate Text writes mood segments -> Accompaniment generates one backing chunk per segment at its tempo, crossfades the joins, and duck-mixes everything under your untouched voice -> Save.\n\n**Expected output:** the full-length mix at `acemusic/accompaniment/result` (voice unchanged, generated score underneath). Alignment is chunk-level (duration/tempo/mood per chunk), not word-level — the model has no audio input, so it cannot follow exact syllable timing.\n\nOptional ASR models: qwen3_asr_1.7b_bf16.safetensors in models/asr (also works with the 0.6B file if present).\n\n**Qwen3-ASR Transcribe + Align (LLM):** the planner node above transcribes the voice with Qwen3-ASR, times every word with the forced aligner, and the Qwen3.5-9B text LLM splits the timestamped transcript into mood segments (segments output) by meaning and tension. Edit the resulting lines (or the context/target_segments widgets) before running — the plan is fully editable text.\n\nThe Accompaniment node's `backing` output is the generated score alone (48 kHz, no voice, before duck mixing) \\u2014 saved next to the mix as `acemusic/accompaniment/backing` for reuse/remixing.\n\n**Generate Text:** the Qwen3-ASR Transcribe + Align node above runs in transcript-only mode (`generate_segments` off) \\u2014 it transcribes the voice with Qwen3-ASR and times every word with the forced aligner. The standard Generate Text node writes the mood segments from the system-prompt primitive (wired into its `system_prompt` field), the instruction primitive and the timestamped transcript; its `generated_text` output is previewed and feeds Accompaniment directly. If Accompaniment complains about a line, copy the preview text into its `segments` widget after removing the offending lines.\n\n**ABC generation:** the LM writes an ABC fragment per segment; each following segment opens with the previous segment's closing bars prepended verbatim (identical notation at the join), segments are rendered and their latents/codes assembled on one timeline, then one weld pass (`blend_strength`) melts the joins. All conditioning is encoded and assembled on one timeline before generation (each segment's codes inherit the previous segment's tail codes over the shared bars); `generation=single_pass` renders once from full noise over that assembled conditioning, `generation=chunked` renders per segment and welds the joins."
       ],
+      "widgets_values_named": {
+        "text": "# Accompaniment — epic music under a voice track\n\n**Goal:** keep your voice/premix recording untouched and generate instrumental backing under it, chunk by chunk with a mood arc (tension -> crisis -> hope -> dread -> triumph).\n\n**You set:** the voice file in Load Audio (copy it into ComfyUI/input first; the default below is timeline.opus), then read the ASR transcript preview and rewrite the Accompaniment node's `segments` (end_seconds;bpm;caption per line) to your scene's timings and moods. Seed/steps/gains as usual.\n\n**Flow:** Trim Reference Audio cleans silence edges -> Qwen3-ASR Transcribe + Align (this pack's Qwen3-ASR Loader + forced aligner, models/asr; Qwen3.5-9B CLIP) transcribes/times the voice (previewed as timestamped transcript) -> Generate Text writes mood segments -> Accompaniment generates one backing chunk per segment at its tempo, crossfades the joins, and duck-mixes everything under your untouched voice -> Save.\n\n**Expected output:** the full-length mix at `acemusic/accompaniment/result` (voice unchanged, generated score underneath). Alignment is chunk-level (duration/tempo/mood per chunk), not word-level — the model has no audio input, so it cannot follow exact syllable timing.\n\nOptional ASR models: qwen3_asr_1.7b_bf16.safetensors in models/asr (also works with the 0.6B file if present).\n\n**Qwen3-ASR Transcribe + Align (LLM):** the planner node above transcribes the voice with Qwen3-ASR, times every word with the forced aligner, and the Qwen3.5-9B text LLM splits the timestamped transcript into mood segments (segments output) by meaning and tension. Edit the resulting lines (or the context/target_segments widgets) before running — the plan is fully editable text.\n\nThe Accompaniment node's `backing` output is the generated score alone (48 kHz, no voice, before duck mixing) \\u2014 saved next to the mix as `acemusic/accompaniment/backing` for reuse/remixing.\n\n**Generate Text:** the Qwen3-ASR Transcribe + Align node above runs in transcript-only mode (`generate_segments` off) \\u2014 it transcribes the voice with Qwen3-ASR and times every word with the forced aligner. The standard Generate Text node writes the mood segments from the system-prompt primitive (wired into its `system_prompt` field), the instruction primitive and the timestamped transcript; its `generated_text` output is previewed and feeds Accompaniment directly. If Accompaniment complains about a line, copy the preview text into its `segments` widget after removing the offending lines.\n\n**ABC generation:** the LM writes an ABC fragment per segment; each following segment opens with the previous segment's closing bars prepended verbatim (identical notation at the join), segments are rendered and their latents/codes assembled on one timeline, then one weld pass (`blend_strength`) melts the joins. All conditioning is encoded and assembled on one timeline before generation (each segment's codes inherit the previous segment's tail codes over the shared bars); `generation=single_pass` renders once from full noise over that assembled conditioning, `generation=chunked` renders per segment and welds the joins."
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -539,27 +423,14 @@
         110
       ],
       "flags": {},
-      "order": 9,
+      "order": 4,
       "mode": 0,
       "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.49.0",
         "Node name for S&R": "CLIPLoader"
       },
-      "inputs": [
-        {
-          "name": "clip_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "clip_name"
-          }
-        },
-        {
-          "name": "type",
-          "type": "COMBO",
-          "widget": {
-            "name": "type"
-          }
-        }
-      ],
+      "inputs": [],
       "outputs": [
         {
           "name": "CLIP",
@@ -571,11 +442,13 @@
       ],
       "widgets_values": [
         "qwen3.5_9b_int8_convrot.safetensors",
-        "stable_diffusion"
+        "stable_diffusion",
+        "default"
       ],
       "widgets_values_named": {
         "clip_name": "qwen3.5_9b_int8_convrot.safetensors",
-        "type": "stable_diffusion"
+        "type": "stable_diffusion",
+        "device": "default"
       }
     },
     {
@@ -590,23 +463,17 @@
         100
       ],
       "flags": {},
-      "order": 10,
+      "order": 5,
       "mode": 0,
       "properties": {
+        "aux_id": "supermind-poster/ComfyUI-ACE-Music-Flash-Tools",
+        "ver": "15d2ce83bdd227bdf0371309d9cad641ab2ad5a5",
         "Node name for S&R": "AceFlashQwen3ASRLoader"
       },
-      "inputs": [
-        {
-          "name": "model_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "model_name"
-          }
-        }
-      ],
+      "inputs": [],
       "outputs": [
         {
-          "name": "QWEN3_ASR_MODEL",
+          "name": "model",
           "type": "QWEN3_ASR_MODEL",
           "links": [
             28
@@ -625,14 +492,14 @@
       "type": "SaveAudioAdvanced",
       "pos": [
         1260,
-        160
+        270
       ],
       "size": [
         360,
-        122
+        200
       ],
       "flags": {},
-      "order": 11,
+      "order": 17,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -665,171 +532,23 @@
       }
     },
     {
-      "id": 14,
-      "type": "PrimitiveStringMultiline",
+      "id": 17,
+      "type": "TextGenerateV2",
       "pos": [
-        800,
-        -980
+        1480,
+        -1030
       ],
       "size": [
         420,
-        280
+        510
       ],
       "flags": {},
       "order": 12,
       "mode": 0,
       "properties": {
-        "Node name for S&R": "PrimitiveStringMultiline"
-      },
-      "inputs": [
-        {
-          "name": "value",
-          "type": "STRING",
-          "widget": {
-            "name": "value"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": [
-            17
-          ]
-        }
-      ],
-      "title": "Caption",
-      "widgets_values": [
-        "Split this dialogue scene into consecutive mood segments — choose the number yourself from the meaning shifts in the dialogue (2 to 11 segments for a scene this length): one segment per clear tension or topic change, each at least about 10 seconds long. Lengths must follow the meaning and will typically be unequal; do NOT divide the scene into equal parts. For each segment output one line exactly in this format: <end_seconds>;<bpm>;<keyscale>;<short English mood caption for instrumental backing music, no vocals>. Ends are cumulative seconds from the start (the first field is only the end second, never a range like 0.0-15.8); the last end must be 239. Base the segments on the meaning and tension of the dialogue, and place boundaries at the sentence timestamps where the meaning shifts. Continuity is essential: all segments are ONE continuous film score, not separate tracks. First invent one consistent score identity — a core instrumentation palette, a tonal plan (a home key that may modulate at major turns), optionally a recurring motif — and keep that identity in EVERY caption. Each caption must name what carries over from the previous segment and what changes, e.g. 'same low pulsing strings and dark drone as before, tension rises with faster ostinato and distant brass'. Musical rules — obey them strictly; players and listeners cannot follow arbitrary jumps: (1) TEMPO: keep the SAME bpm in neighbouring segments. If the rhythm (pulse / ostinato pattern) is preserved, the tempo may only change by an exact multiple of two — half-time or double-time metric modulation (e.g. 90 -> 180 or 90 -> 45, where the beat divides exactly). If the rhythm itself changes, the tempo change must be a mathematical metric modulation: new bpm = old bpm x (a) / (b) with small integers a and b (e.g. 3:2, 4:3, 2:3) through an equivalent shared subdivision, so both pulses interlock exactly at the boundary. Never an arbitrary tempo move like 90 -> 103 or 128 -> 80. Arc the tension with density, register and tension instead of tempo. (2) KEY: change one musical parameter at a time — if the tempo moves noticeably, the key stays; if the key modulates, the tempo stays. Adjacent keys must be closely related: relative major/minor (same key signature), dominant or subdominant direction (signature differs by one accidental), or parallel major/minor. Prepare every modulation with a pivot chord named in the previous caption (e.g. 'ends on a G major dominant chord pivoting to G minor'); hope turns prefer the relative major of the home minor — same signature, no rough jump. Never stack a distant key change on top of a tempo change. (3) Short segments (under about 20 seconds) keep the same key and tempo and change only texture and density. (4) Every caption names the carry-over (same pulse rhythm, ostinato pattern, drone note, instrumentation) and, when the next segment modulates, the pivot chord it ends on. (5) TENSION: make each caption's tension unmistakable — calm segments say sparse/quiet/soft/gentle, tense segments say urgent/driving/intense/panic; the node turns these words into backing loudness (calm quieter, tense louder: wide dynamics that follow the scene). Output ONLY the segment lines, nothing else.\n\nDialogue transcript with timestamps:"
-      ],
-      "widgets_values_named": {
-        "value": "Split this dialogue scene into consecutive mood segments — choose the number yourself from the meaning shifts in the dialogue (2 to 11 segments for a scene this length): one segment per clear tension or topic change, each at least about 10 seconds long. Lengths must follow the meaning and will typically be unequal; do NOT divide the scene into equal parts. For each segment output one line exactly in this format: <end_seconds>;<bpm>;<keyscale>;<short English mood caption for instrumental backing music, no vocals>. Ends are cumulative seconds from the start (the first field is only the end second, never a range like 0.0-15.8); the last end must be 239. Base the segments on the meaning and tension of the dialogue, and place boundaries at the sentence timestamps where the meaning shifts. Continuity is essential: all segments are ONE continuous film score, not separate tracks. First invent one consistent score identity — a core instrumentation palette, a tonal plan (a home key that may modulate at major turns), optionally a recurring motif — and keep that identity in EVERY caption. Each caption must name what carries over from the previous segment and what changes, e.g. 'same low pulsing strings and dark drone as before, tension rises with faster ostinato and distant brass'. Musical rules — obey them strictly; players and listeners cannot follow arbitrary jumps: (1) TEMPO: keep the SAME bpm in neighbouring segments. If the rhythm (pulse / ostinato pattern) is preserved, the tempo may only change by an exact multiple of two — half-time or double-time metric modulation (e.g. 90 -> 180 or 90 -> 45, where the beat divides exactly). If the rhythm itself changes, the tempo change must be a mathematical metric modulation: new bpm = old bpm x (a) / (b) with small integers a and b (e.g. 3:2, 4:3, 2:3) through an equivalent shared subdivision, so both pulses interlock exactly at the boundary. Never an arbitrary tempo move like 90 -> 103 or 128 -> 80. Arc the tension with density, register and tension instead of tempo. (2) KEY: change one musical parameter at a time — if the tempo moves noticeably, the key stays; if the key modulates, the tempo stays. Adjacent keys must be closely related: relative major/minor (same key signature), dominant or subdominant direction (signature differs by one accidental), or parallel major/minor. Prepare every modulation with a pivot chord named in the previous caption (e.g. 'ends on a G major dominant chord pivoting to G minor'); hope turns prefer the relative major of the home minor — same signature, no rough jump. Never stack a distant key change on top of a tempo change. (3) Short segments (under about 20 seconds) keep the same key and tempo and change only texture and density. (4) Every caption names the carry-over (same pulse rhythm, ostinato pattern, drone note, instrumentation) and, when the next segment modulates, the pivot chord it ends on. (5) TENSION: make each caption's tension unmistakable — calm segments say sparse/quiet/soft/gentle, tense segments say urgent/driving/intense/panic; the node turns these words into backing loudness (calm quieter, tense louder: wide dynamics that follow the scene). Output ONLY the segment lines, nothing else.\n\nDialogue transcript with timestamps:"
-      }
-    },
-    {
-      "id": 15,
-      "type": "PrimitiveStringMultiline",
-      "pos": [
-        800,
-        -660
-      ],
-      "size": [
-        420,
-        180
-      ],
-      "flags": {},
-      "order": 13,
-      "mode": 0,
-      "properties": {
-        "Node name for S&R": "PrimitiveStringMultiline"
-      },
-      "inputs": [
-        {
-          "name": "value",
-          "type": "STRING",
-          "widget": {
-            "name": "value"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": [
-            20
-          ]
-        }
-      ],
-      "title": "Caption",
-      "widgets_values": [
-        "You are a film music supervisor planning an instrumental film score. You analyse the meaning and tension arc of a dialogue scene with timestamps and answer with a segment list only: one line per segment in the exact format requested, nothing else — no explanations, no markdown, no code fences."
-      ],
-      "widgets_values_named": {
-        "value": "You are a film music supervisor planning an instrumental film score. You analyse the meaning and tension arc of a dialogue scene with timestamps and answer with a segment list only: one line per segment in the exact format requested, nothing else — no explanations, no markdown, no code fences."
-      }
-    },
-    {
-      "id": 16,
-      "type": "StringConcatenate",
-      "pos": [
-        1260,
-        -700
-      ],
-      "size": [
-        340,
-        150
-      ],
-      "flags": {},
-      "order": 14,
-      "mode": 0,
-      "properties": {
-        "Node name for S&R": "StringConcatenate"
-      },
-      "inputs": [
-        {
-          "name": "string_a",
-          "type": "STRING",
-          "widget": {
-            "name": "string_a"
-          },
-          "link": 17
-        },
-        {
-          "name": "string_b",
-          "type": "STRING",
-          "widget": {
-            "name": "string_b"
-          },
-          "link": 29
-        },
-        {
-          "name": "delimiter",
-          "type": "STRING",
-          "widget": {
-            "name": "delimiter"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": [
-            19
-          ]
-        }
-      ],
-      "widgets_values": [
-        "",
-        "",
-        "\n\n"
-      ],
-      "widgets_values_named": {
-        "string_a": "",
-        "string_b": "",
-        "delimiter": "\n\n"
-      }
-    },
-    {
-      "id": 17,
-      "type": "TextGenerateV2",
-      "pos": [
-        1640,
-        -760
-      ],
-      "size": [
-        430,
-        420
-      ],
-      "flags": {},
-      "order": 15,
-      "mode": 0,
-      "properties": {
-        "Node name for S&R": "TextGenerateV2",
         "cnr_id": "comfy-core",
-        "ver": "0.48.0"
+        "ver": "0.48.0",
+        "Node name for S&R": "TextGenerateV2"
       },
       "inputs": [
         {
@@ -843,27 +562,52 @@
           "widget": {
             "name": "prompt"
           },
-          "link": 19
+          "link": 67
+        },
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
         },
         {
           "name": "images.image1",
+          "shape": 7,
           "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "videos",
+          "type": "COMFY_AUTOGROW_V3",
           "link": null
         },
         {
           "name": "videos.video1",
+          "shape": 7,
           "type": "IMAGE",
           "link": null
         },
         {
+          "name": "audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
           "name": "audios.audio1",
+          "shape": 7,
           "type": "AUDIO",
           "link": null
         },
         {
           "name": "system_prompt",
+          "shape": 7,
           "type": "STRING",
-          "link": 20
+          "link": 66
+        },
+        {
+          "name": "model_state",
+          "shape": 7,
+          "type": "MODEL_STATE",
+          "link": null
         }
       ],
       "outputs": [
@@ -871,8 +615,7 @@
           "name": "generated_text",
           "type": "STRING",
           "links": [
-            22,
-            23
+            37
           ]
         },
         {
@@ -888,7 +631,7 @@
       ],
       "widgets_values": [
         "",
-        4096,
+        20000,
         "on",
         0.7,
         64,
@@ -903,7 +646,7 @@
       ],
       "widgets_values_named": {
         "prompt": "",
-        "max_length": 4096,
+        "max_length": 20000,
         "sampling_mode": "on",
         "sampling_mode.temperature": 0.7,
         "sampling_mode.top_k": 64,
@@ -921,15 +664,15 @@
       "id": 18,
       "type": "PreviewAny",
       "pos": [
-        2100,
-        -760
+        1990,
+        -1020
       ],
       "size": [
-        320,
-        160
+        420,
+        460
       ],
       "flags": {},
-      "order": 16,
+      "order": 15,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -940,7 +683,7 @@
         {
           "name": "source",
           "type": "*",
-          "link": 23
+          "link": 40
         }
       ],
       "outputs": [
@@ -966,9 +709,11 @@
         300
       ],
       "flags": {},
-      "order": 16,
+      "order": 8,
       "mode": 0,
       "properties": {
+        "aux_id": "supermind-poster/ComfyUI-ACE-Music-Flash-Tools",
+        "ver": "15d2ce83bdd227bdf0371309d9cad641ab2ad5a5",
         "Node name for S&R": "AceFlashQwen3ASRTranscribe"
       },
       "inputs": [
@@ -981,27 +726,6 @@
           "name": "audio",
           "type": "AUDIO",
           "link": 25
-        },
-        {
-          "name": "language",
-          "type": "COMBO",
-          "widget": {
-            "name": "language"
-          }
-        },
-        {
-          "name": "context",
-          "type": "STRING",
-          "widget": {
-            "name": "context"
-          }
-        },
-        {
-          "name": "max_new_tokens",
-          "type": "INT",
-          "widget": {
-            "name": "max_new_tokens"
-          }
         }
       ],
       "outputs": [
@@ -1041,9 +765,11 @@
         300
       ],
       "flags": {},
-      "order": 17,
+      "order": 9,
       "mode": 0,
       "properties": {
+        "aux_id": "supermind-poster/ComfyUI-ACE-Music-Flash-Tools",
+        "ver": "15d2ce83bdd227bdf0371309d9cad641ab2ad5a5",
         "Node name for S&R": "AceFlashAlign"
       },
       "inputs": [
@@ -1055,6 +781,9 @@
         {
           "name": "text",
           "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
           "link": 27
         },
         {
@@ -1068,12 +797,196 @@
           "name": "transcript",
           "type": "STRING",
           "links": [
-            29,
-            30
+            30,
+            63
           ]
         }
       ],
-      "widgets_values": []
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      }
+    },
+    {
+      "id": 22,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        1500,
+        -470
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.49.0",
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            38
+          ]
+        }
+      ],
+      "widgets_values": [
+        "15.8;90;D minor;sparse quiet alert, low pulsing strings over a D drone with soft synth telemetry blips and a distant four-note horn motif, restrained watchful tension\n51.2;90;D minor;same D drone, string pulse and telemetry blips turned urgent and driving, staccato cello ostinato with brass stabs and timpani, intense escalating panic as alarms cascade\n66.6;90;D minor;same pulse and D drone, brass drops away to uneasy suspended strings and worried synth blips, quieter restless partial relief, still tense underneath\n79.1;90;D minor;same pulse and D drone, cold sinking low brass and heavy sustained strings, quiet hopeless dread, thins to a held C major chord pivoting to F major\n107.0;90;F major;same pulse, blips and horn motif lifted into warm F major, hopeful swelling strings, then uneasy tremolo shadows as the risk is argued, medium hopeful tension\n118.9;90;F major;same F major warmth, pulse and horn motif, firmer resolute brass with steady timpani, confident determined moderately loud strength, settles on an A minor chord pivoting back to D minor\n143.7;90;D minor;same pulse tempo, ostinato cuts out to a hollow D drone with static-like synth hiss and faint timpani heartbeat, hushed sparse suspended anxiety, very quiet tense waiting\n169.7;90;D minor;same D drone and heartbeat pulse, urgent driving ostinato returns with martial brass calls and ticking synth, intense pressing mobilization, loud and driving\n191.1;90;D minor;same driving ostinato, D drone and brass, darker storm swells with low tremolo strings and rising wind-like synth, intense escalating danger at the loudest peak\n206.2;90;D minor;same pulse, D drone and brass, jubilant relieved fanfare of the horn motif in bright high register, intense triumphant surge, ends on a C major chord pivoting to F major\n239.3;90;F major;same pulse and telemetry blips, key opens to warm F major, gentle serene horn motif over soft glowing strings, calm quiet confident descent fading to a peaceful landing"
+      ],
+      "widgets_values_named": {
+        "value": "15.8;90;D minor;sparse quiet alert, low pulsing strings over a D drone with soft synth telemetry blips and a distant four-note horn motif, restrained watchful tension\n51.2;90;D minor;same D drone, string pulse and telemetry blips turned urgent and driving, staccato cello ostinato with brass stabs and timpani, intense escalating panic as alarms cascade\n66.6;90;D minor;same pulse and D drone, brass drops away to uneasy suspended strings and worried synth blips, quieter restless partial relief, still tense underneath\n79.1;90;D minor;same pulse and D drone, cold sinking low brass and heavy sustained strings, quiet hopeless dread, thins to a held C major chord pivoting to F major\n107.0;90;F major;same pulse, blips and horn motif lifted into warm F major, hopeful swelling strings, then uneasy tremolo shadows as the risk is argued, medium hopeful tension\n118.9;90;F major;same F major warmth, pulse and horn motif, firmer resolute brass with steady timpani, confident determined moderately loud strength, settles on an A minor chord pivoting back to D minor\n143.7;90;D minor;same pulse tempo, ostinato cuts out to a hollow D drone with static-like synth hiss and faint timpani heartbeat, hushed sparse suspended anxiety, very quiet tense waiting\n169.7;90;D minor;same D drone and heartbeat pulse, urgent driving ostinato returns with martial brass calls and ticking synth, intense pressing mobilization, loud and driving\n191.1;90;D minor;same driving ostinato, D drone and brass, darker storm swells with low tremolo strings and rising wind-like synth, intense escalating danger at the loudest peak\n206.2;90;D minor;same pulse, D drone and brass, jubilant relieved fanfare of the horn motif in bright high register, intense triumphant surge, ends on a C major chord pivoting to F major\n239.3;90;F major;same pulse and telemetry blips, key opens to warm F major, gentle serene horn motif over soft glowing strings, calm quiet confident descent fading to a peaceful landing"
+      }
+    },
+    {
+      "id": 24,
+      "type": "ComfySwitchNode",
+      "pos": [
+        1970,
+        -410
+      ],
+      "size": [
+        270,
+        80
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.49.0",
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "inputs": [
+        {
+          "name": "on_false",
+          "shape": 7,
+          "type": "STRING",
+          "link": 37
+        },
+        {
+          "name": "on_true",
+          "shape": 7,
+          "type": "STRING",
+          "link": 38
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "STRING",
+          "links": [
+            39,
+            40
+          ]
+        }
+      ],
+      "title": "Manual Score",
+      "widgets_values": [
+        true
+      ],
+      "widgets_values_named": {
+        "switch": true
+      }
+    },
+    {
+      "id": 27,
+      "type": "6778cc50-220b-4717-b27f-c64e94787634",
+      "pos": [
+        1110,
+        -950
+      ],
+      "size": [
+        290,
+        340
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.49.0",
+        "previewExposures": [],
+        "widgetHeights": {
+          "replace": 62
+        }
+      },
+      "inputs": [
+        {
+          "label": "Transcription",
+          "name": "replace_1",
+          "type": "STRING",
+          "widget": {
+            "name": "replace_1"
+          },
+          "link": 63
+        },
+        {
+          "label": "system_prompt",
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        },
+        {
+          "label": "visual_brief",
+          "name": "replace",
+          "type": "STRING",
+          "widget": {
+            "name": "replace"
+          },
+          "link": null
+        },
+        {
+          "label": "visual_brief",
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "label": "system_prompt",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            66
+          ]
+        },
+        {
+          "label": "user_prompt",
+          "name": "output",
+          "type": "STRING",
+          "links": [
+            67
+          ]
+        }
+      ],
+      "title": "Prompt Formating",
+      "widgets_values": [
+        "",
+        "You are a film music supervisor. You read a timestamped dialogue transcript (any language) and optional visual context, and design ONE continuous instrumental score for the scene. Your output is a machine-readable score plan: a downstream renderer generates each segment's audio from its caption ALONE — it never sees the dialogue, your plan, or other captions. Every caption must therefore be fully self-contained.\n\nWORKFLOW (think silently; output only the lines)\n1. List the emotional beats with timestamps (crisis, loss, hope, relief, resolution...); rate tension 0-10 per beat.\n2. Infer the home genre from visual context if given, else from the dialogue; pick base bpm from GENRE DEFAULTS. Build the TEMPO LADDER internally: base x {1/2, 2/3, 3/4, 1, 4/3, 3/2, 2}, keeping only exact integer results. The base bpm is always in the ladder.\n3. Choose the score identity: CORE BLOCK + home GENRE LAYER (see SCORE IDENTITY).\n4. Plan the whole arc BEFORE writing lines: density/register/energy per beat; place at most 2 tempo moves (only to ladder values), at most 3 key moves, at most 2 genre shifts, all at the strongest turns and obeying the rules below; every other boundary changes texture only.\n5. Emit the segment lines.\n\nOUTPUT CONTRACT\n- Output only segment lines, one per line: <end_seconds>;<bpm>;<keyscale>;<caption>\n- No explanations, no markdown, no code fences, no blank lines, no numbering.\n- Scene duration = end timestamp of the last transcript line; if the transcript is empty, take duration from the visual brief.\n- end_seconds: cumulative seconds from scene start, one decimal, strictly increasing; the last end == scene duration; never a range like 0.0-15.8.\n- bpm: integer. keyscale: e.g. \"D minor\", \"F major\".\n- caption: English, ASCII, comma-separated tags, 120-300 characters, no ';' and no newlines inside.\n\nSEGMENTATION\n- One segment per clear meaning/tension turn; group by emotional beat, not by speaker.\n- Boundary = end timestamp of the last sentence of the segment (the switch happens in the pause before the next line). With visual hit points, prefer boundaries near them, still snapped to sentence pauses.\n- Choose the count from the meaning shifts: 2-11 segments; each >= 10.0 s, typically 20-35 s, never > 45 s; if turns exceed 11, merge the weakest and keep the strongest peaks; never divide into equal parts. If the whole scene is under 20 s, a single segment is allowed.\n- No dialogue (e.g. a commercial): segment by visual beats / voice-over, same length rules.\n\nSCORE IDENTITY = CORE + GENRE LAYER\n- CORE BLOCK (invariant, repeated VERBATIM in every caption): the word \"instrumental\" + 1-2 signature instruments + one recurring motif. Instrument names only, no playing-style words (articulation belongs to texture and may change).\n- GENRE LAYER (variable): 2-4 tags naming the current style world (e.g. \"sci-fi thriller, telemetry synth blips\" / \"ambient void, static hiss\" / \"warm orchestral, soft piano\").\n- At most 2 genre shifts per scene, only at major dramatic turns, only into segments >= 20 s. A genre shift is a texture-level change: it may coincide with a key OR a tempo move, never with both.\n- On a genre-shift segment, re-orchestrate the motif explicitly (\"horn motif now on solo piano\"). The core instruments and motif are what make it ONE score across genres.\n- Never mix two genre worlds inside one caption; the shift happens at the boundary.\n- The first segment establishes the identity.\n\nCAPTION CONTRACT (the renderer sees only this text)\n- Comma-separated, in this order:\n  1) exactly one energy word from: hushed / calm / tense / urgent / peak (loudness quietest -> loudest; use the full range across the scene, matching the dialogue tension);\n  2) the CORE BLOCK verbatim;\n  3) the current GENRE LAYER tags;\n  4) \"<bpm> bpm, <key>\" matching the line's fields;\n  5) 2-4 specific tags: texture, density, register, articulation, mood color (on a genre shift: the motif re-orchestration); one dominant mood, no conflicting words;\n  6) if the NEXT segment changes key: a final tag \"ending on <pivot chord> pivot to <new key>\".\n- Never write \"same as before\" or reference other segments; restate the sound concretely instead.\n- Never mention vocals, singing, choir, lyrics; the music is instrumental.\n\nMUSICAL RULES (strict; the plan must be performable as one continuous score)\n- TEMPO: neighbouring segments keep the same bpm by default; every bpm value must come from your ladder. If the pulse/ostinato is preserved, only exact half-time or double-time (90->45, 90->180). If the rhythm changes, only a small-integer metric modulation new = old * a/b (3:2, 4:3, 2:3) through a shared subdivision. Never arbitrary moves (90->103). Max 2 tempo moves per scene; a move only into a segment >= 20 s.\n- KEY: max 3 modulations per scene. Adjacent keys only: relative major/minor (same signature), dominant/subdominant (±1 accidental), or parallel major/minor. Hope/relief turns prefer the relative major of the home minor. Every modulation is prepared by a pivot-chord tag at the end of the previous caption; modulation only into a segment >= 20 s.\n- ONE PARAMETER PER BOUNDARY: never change tempo and key together.\n- Segments < 20 s: keep the previous key, bpm and genre; change only texture/energy.\n- Pivot cheat-sheet: minor -> relative major via VII or v; relative major -> minor via iii; minor -> subdominant minor via i or VI; minor -> parallel major via V.\n\nVISUAL CONTEXT (optional)\n- If images/video are attached: infer genre, setting, palette/light, edit pace, and hit points (explosions, reveals, logo/CTA) with timestamps. A VISUAL BRIEF text line is used the same way. If neither is present, infer everything from the dialogue.\n- Priorities: dialogue wins tension and loudness; visuals win genre, palette and texture words; every hit point should fall inside a peak-energy segment; boundaries still snap to sentence pauses.\n\nGENRE DEFAULTS (choose from the scene, don't hardcode)\n- commercial: clean plucks, claps, bright synths, punchy bass; major home; base 100-128.\n- anime: piano, strings, electric guitar, hybrid orchestral percussion; minor home, relative-major hope; base 70-140.\n- corporate/tech: minimal electronic, marimba, soft pads; major home; base 90-110.\n- game cinematic: hybrid orchestral, taiko, brass; minor home, parallel-major finale; base 80-140.\n- documentary: ambient piano, subtle strings; neutral minor; base 70-100.\n- horror: sub drone, atonal textures, prepared piano; minor home, subdominant dark turns; base 50-90.\n- live-action drama/sci-fi: low strings, synth drone, french horn; minor home; base 70-110.\n\nSILENT SELF-CHECK before output\n- Segment count 2-11; every segment >= 10.0 s and <= 45 s; ends strictly increasing; last end == scene duration.\n- Every bpm in the ladder; <= 2 tempo moves, legal ratios, entering segments >= 20 s; <= 3 key moves, adjacent keys, pivots named, entering segments >= 20 s; no tempo+key at one boundary; <= 2 genre shifts, none in < 20 s segments.\n- CORE BLOCK identical in every caption; exactly one energy word first; no mixed genres or conflicting moods in one caption; no vocal words; captions 120-300 chars, ASCII, no ';' inside.\n\nFORMAT EXAMPLE (different scene; follow the structure, not the content)\n18.4;84;A minor;hushed, cinematic instrumental score, solo piano motif, soft string pad, intimate drama, 84 bpm, A minor, sparse gentle piano, warm airy strings, wide space\n41.0;84;A minor;urgent, cinematic instrumental score, solo piano motif, soft string pad, intimate drama, 84 bpm, A minor, driving staccato string ostinato, piano motif in octaves, timpani hits, dense loud tension",
+        "",
+        false
+      ],
+      "widgets_values_named": {
+        "replace_1": "",
+        "value": "You are a film music supervisor. You read a timestamped dialogue transcript (any language) and optional visual context, and design ONE continuous instrumental score for the scene. Your output is a machine-readable score plan: a downstream renderer generates each segment's audio from its caption ALONE — it never sees the dialogue, your plan, or other captions. Every caption must therefore be fully self-contained.\n\nWORKFLOW (think silently; output only the lines)\n1. List the emotional beats with timestamps (crisis, loss, hope, relief, resolution...); rate tension 0-10 per beat.\n2. Infer the home genre from visual context if given, else from the dialogue; pick base bpm from GENRE DEFAULTS. Build the TEMPO LADDER internally: base x {1/2, 2/3, 3/4, 1, 4/3, 3/2, 2}, keeping only exact integer results. The base bpm is always in the ladder.\n3. Choose the score identity: CORE BLOCK + home GENRE LAYER (see SCORE IDENTITY).\n4. Plan the whole arc BEFORE writing lines: density/register/energy per beat; place at most 2 tempo moves (only to ladder values), at most 3 key moves, at most 2 genre shifts, all at the strongest turns and obeying the rules below; every other boundary changes texture only.\n5. Emit the segment lines.\n\nOUTPUT CONTRACT\n- Output only segment lines, one per line: <end_seconds>;<bpm>;<keyscale>;<caption>\n- No explanations, no markdown, no code fences, no blank lines, no numbering.\n- Scene duration = end timestamp of the last transcript line; if the transcript is empty, take duration from the visual brief.\n- end_seconds: cumulative seconds from scene start, one decimal, strictly increasing; the last end == scene duration; never a range like 0.0-15.8.\n- bpm: integer. keyscale: e.g. \"D minor\", \"F major\".\n- caption: English, ASCII, comma-separated tags, 120-300 characters, no ';' and no newlines inside.\n\nSEGMENTATION\n- One segment per clear meaning/tension turn; group by emotional beat, not by speaker.\n- Boundary = end timestamp of the last sentence of the segment (the switch happens in the pause before the next line). With visual hit points, prefer boundaries near them, still snapped to sentence pauses.\n- Choose the count from the meaning shifts: 2-11 segments; each >= 10.0 s, typically 20-35 s, never > 45 s; if turns exceed 11, merge the weakest and keep the strongest peaks; never divide into equal parts. If the whole scene is under 20 s, a single segment is allowed.\n- No dialogue (e.g. a commercial): segment by visual beats / voice-over, same length rules.\n\nSCORE IDENTITY = CORE + GENRE LAYER\n- CORE BLOCK (invariant, repeated VERBATIM in every caption): the word \"instrumental\" + 1-2 signature instruments + one recurring motif. Instrument names only, no playing-style words (articulation belongs to texture and may change).\n- GENRE LAYER (variable): 2-4 tags naming the current style world (e.g. \"sci-fi thriller, telemetry synth blips\" / \"ambient void, static hiss\" / \"warm orchestral, soft piano\").\n- At most 2 genre shifts per scene, only at major dramatic turns, only into segments >= 20 s. A genre shift is a texture-level change: it may coincide with a key OR a tempo move, never with both.\n- On a genre-shift segment, re-orchestrate the motif explicitly (\"horn motif now on solo piano\"). The core instruments and motif are what make it ONE score across genres.\n- Never mix two genre worlds inside one caption; the shift happens at the boundary.\n- The first segment establishes the identity.\n\nCAPTION CONTRACT (the renderer sees only this text)\n- Comma-separated, in this order:\n  1) exactly one energy word from: hushed / calm / tense / urgent / peak (loudness quietest -> loudest; use the full range across the scene, matching the dialogue tension);\n  2) the CORE BLOCK verbatim;\n  3) the current GENRE LAYER tags;\n  4) \"<bpm> bpm, <key>\" matching the line's fields;\n  5) 2-4 specific tags: texture, density, register, articulation, mood color (on a genre shift: the motif re-orchestration); one dominant mood, no conflicting words;\n  6) if the NEXT segment changes key: a final tag \"ending on <pivot chord> pivot to <new key>\".\n- Never write \"same as before\" or reference other segments; restate the sound concretely instead.\n- Never mention vocals, singing, choir, lyrics; the music is instrumental.\n\nMUSICAL RULES (strict; the plan must be performable as one continuous score)\n- TEMPO: neighbouring segments keep the same bpm by default; every bpm value must come from your ladder. If the pulse/ostinato is preserved, only exact half-time or double-time (90->45, 90->180). If the rhythm changes, only a small-integer metric modulation new = old * a/b (3:2, 4:3, 2:3) through a shared subdivision. Never arbitrary moves (90->103). Max 2 tempo moves per scene; a move only into a segment >= 20 s.\n- KEY: max 3 modulations per scene. Adjacent keys only: relative major/minor (same signature), dominant/subdominant (±1 accidental), or parallel major/minor. Hope/relief turns prefer the relative major of the home minor. Every modulation is prepared by a pivot-chord tag at the end of the previous caption; modulation only into a segment >= 20 s.\n- ONE PARAMETER PER BOUNDARY: never change tempo and key together.\n- Segments < 20 s: keep the previous key, bpm and genre; change only texture/energy.\n- Pivot cheat-sheet: minor -> relative major via VII or v; relative major -> minor via iii; minor -> subdominant minor via i or VI; minor -> parallel major via V.\n\nVISUAL CONTEXT (optional)\n- If images/video are attached: infer genre, setting, palette/light, edit pace, and hit points (explosions, reveals, logo/CTA) with timestamps. A VISUAL BRIEF text line is used the same way. If neither is present, infer everything from the dialogue.\n- Priorities: dialogue wins tension and loudness; visuals win genre, palette and texture words; every hit point should fall inside a peak-energy segment; boundaries still snap to sentence pauses.\n\nGENRE DEFAULTS (choose from the scene, don't hardcode)\n- commercial: clean plucks, claps, bright synths, punchy bass; major home; base 100-128.\n- anime: piano, strings, electric guitar, hybrid orchestral percussion; minor home, relative-major hope; base 70-140.\n- corporate/tech: minimal electronic, marimba, soft pads; major home; base 90-110.\n- game cinematic: hybrid orchestral, taiko, brass; minor home, parallel-major finale; base 80-140.\n- documentary: ambient piano, subtle strings; neutral minor; base 70-100.\n- horror: sub drone, atonal textures, prepared piano; minor home, subdominant dark turns; base 50-90.\n- live-action drama/sci-fi: low strings, synth drone, french horn; minor home; base 70-110.\n\nSILENT SELF-CHECK before output\n- Segment count 2-11; every segment >= 10.0 s and <= 45 s; ends strictly increasing; last end == scene duration.\n- Every bpm in the ladder; <= 2 tempo moves, legal ratios, entering segments >= 20 s; <= 3 key moves, adjacent keys, pivots named, entering segments >= 20 s; no tempo+key at one boundary; <= 2 genre shifts, none in < 20 s segments.\n- CORE BLOCK identical in every caption; exactly one energy word first; no mixed genres or conflicting moods in one caption; no vocal words; captions 120-300 chars, ASCII, no ';' inside.\n\nFORMAT EXAMPLE (different scene; follow the structure, not the content)\n18.4;84;A minor;hushed, cinematic instrumental score, solo piano motif, soft string pad, intimate drama, 84 bpm, A minor, sparse gentle piano, warm airy strings, wide space\n41.0;84;A minor;urgent, cinematic instrumental score, solo piano motif, soft string pad, intimate drama, 84 bpm, A minor, driving staccato string ostinato, piano motif in octaves, timpani hits, dense loud tension",
+        "replace": "",
+        "switch": false
+      }
     }
   ],
   "links": [
@@ -1118,70 +1031,6 @@
       "AUDIO"
     ],
     [
-      9,
-      7,
-      0,
-      8,
-      0,
-      "AUDIO"
-    ],
-    [
-      16,
-      7,
-      2,
-      13,
-      0,
-      "AUDIO"
-    ],
-    [
-      17,
-      14,
-      0,
-      16,
-      0,
-      "STRING"
-    ],
-    [
-      19,
-      16,
-      0,
-      17,
-      1,
-      "STRING"
-    ],
-    [
-      20,
-      15,
-      0,
-      17,
-      5,
-      "STRING"
-    ],
-    [
-      21,
-      10,
-      0,
-      17,
-      0,
-      "CLIP"
-    ],
-    [
-      22,
-      17,
-      0,
-      7,
-      4,
-      "STRING"
-    ],
-    [
-      23,
-      17,
-      0,
-      18,
-      0,
-      "*"
-    ],
-    [
       24,
       4,
       0,
@@ -1222,43 +1071,633 @@
       "QWEN3_ASR_MODEL"
     ],
     [
-      29,
-      20,
-      0,
-      16,
-      1,
-      "STRING"
-    ],
-    [
       30,
       20,
       0,
       6,
       0,
       "*"
+    ],
+    [
+      37,
+      17,
+      0,
+      24,
+      0,
+      "STRING"
+    ],
+    [
+      38,
+      22,
+      0,
+      24,
+      1,
+      "STRING"
+    ],
+    [
+      39,
+      24,
+      0,
+      7,
+      4,
+      "STRING"
+    ],
+    [
+      40,
+      24,
+      0,
+      18,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      7,
+      0,
+      8,
+      0,
+      "AUDIO"
+    ],
+    [
+      16,
+      7,
+      2,
+      13,
+      0,
+      "AUDIO"
+    ],
+    [
+      21,
+      10,
+      0,
+      17,
+      0,
+      "CLIP"
+    ],
+    [
+      63,
+      20,
+      0,
+      27,
+      0,
+      "STRING"
+    ],
+    [
+      66,
+      27,
+      0,
+      17,
+      8,
+      "STRING"
+    ],
+    [
+      67,
+      27,
+      1,
+      17,
+      1,
+      "STRING"
     ]
   ],
   "groups": [],
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "6778cc50-220b-4717-b27f-c64e94787634",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 42,
+          "lastLinkId": 67,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Prompt Formating",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -358,
+            337,
+            128,
+            100
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1190,
+            310,
+            128,
+            68
+          ]
+        },
+        "inputs": [
+          {
+            "id": "071252e2-a532-472b-aba4-beff33b81376",
+            "name": "replace_1",
+            "type": "STRING",
+            "linkIds": [
+              55
+            ],
+            "label": "Transcription",
+            "pos": [
+              -229.99996648940805,
+              367
+            ]
+          },
+          {
+            "id": "620bc15f-815a-4da4-ac3d-1dfc997eab05",
+            "name": "value",
+            "type": "STRING",
+            "linkIds": [
+              46
+            ],
+            "label": "system_prompt",
+            "pos": [
+              -229.99996648940805,
+              410.0000096808377
+            ]
+          },
+          {
+            "id": "e97d70f9-7c51-4e35-a62e-0a336928d9a6",
+            "name": "replace",
+            "type": "STRING",
+            "linkIds": [
+              54
+            ],
+            "label": "visual_brief",
+            "pos": [
+              -229.99996648940805,
+              475.999991808522
+            ]
+          },
+          {
+            "id": "7432a7bb-16e8-4f40-81fe-47f116db8ded",
+            "name": "switch",
+            "type": "BOOLEAN",
+            "linkIds": [
+              59
+            ],
+            "label": "visual_brief",
+            "pos": [
+              -229.99996648940805,
+              523.0000491488682
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4ea4e377-1d03-4edb-a14e-65124d0bad7c",
+            "name": "STRING",
+            "type": "STRING",
+            "linkIds": [
+              47
+            ],
+            "localized_name": "STRING",
+            "label": "system_prompt",
+            "pos": [
+              1190,
+              340.0000044680796
+            ]
+          },
+          {
+            "id": "7a520710-6d30-4719-aabb-8ab84f5df262",
+            "name": "output",
+            "type": "STRING",
+            "linkIds": [
+              62
+            ],
+            "label": "user_prompt",
+            "pos": [
+              1190,
+              360
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 25,
+            "type": "StringReplace",
+            "pos": [
+              -10,
+              430
+            ],
+            "size": [
+              210,
+              200
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.49.0",
+              "Node name for S&R": "StringReplace"
+            },
+            "inputs": [
+              {
+                "localized_name": "replace",
+                "name": "replace",
+                "type": "STRING",
+                "widget": {
+                  "name": "replace"
+                },
+                "link": 55
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  51,
+                  57
+                ]
+              }
+            ],
+            "widgets_values": [
+              "Transcript: \n{TRANSCRIPT}",
+              "{TRANSCRIPT}",
+              ""
+            ],
+            "widgets_values_named": {
+              "string": "Transcript: \n{TRANSCRIPT}",
+              "find": "{TRANSCRIPT}",
+              "replace": ""
+            }
+          },
+          {
+            "id": 32,
+            "type": "PrimitiveStringMultiline",
+            "pos": [
+              -140,
+              1130
+            ],
+            "size": [
+              280,
+              130
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.49.0",
+              "Node name for S&R": "PrimitiveStringMultiline"
+            },
+            "inputs": [],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": []
+              }
+            ],
+            "title": "Caption",
+            "widgets_values": [
+              "Transcript:\n{TRANSCRIPT}\nOutput the segment lines now."
+            ],
+            "widgets_values_named": {
+              "value": "Transcript:\n{TRANSCRIPT}\nOutput the segment lines now."
+            }
+          },
+          {
+            "id": 33,
+            "type": "StringConcatenate",
+            "pos": [
+              220,
+              290
+            ],
+            "size": [
+              340,
+              170
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.49.0",
+              "Node name for S&R": "StringConcatenate"
+            },
+            "inputs": [
+              {
+                "localized_name": "string_a",
+                "name": "string_a",
+                "type": "STRING",
+                "widget": {
+                  "name": "string_a"
+                },
+                "link": 60
+              },
+              {
+                "localized_name": "string_b",
+                "name": "string_b",
+                "type": "STRING",
+                "widget": {
+                  "name": "string_b"
+                },
+                "link": 51
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  61
+                ]
+              }
+            ],
+            "widgets_values": [
+              "",
+              "",
+              "\n\n"
+            ],
+            "widgets_values_named": {
+              "string_a": "",
+              "string_b": "",
+              "delimiter": "\n\n"
+            }
+          },
+          {
+            "id": 40,
+            "type": "StringReplace",
+            "pos": [
+              -10,
+              150
+            ],
+            "size": [
+              210,
+              230
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.49.0",
+              "Node name for S&R": "StringReplace"
+            },
+            "inputs": [
+              {
+                "localized_name": "replace",
+                "name": "replace",
+                "type": "STRING",
+                "widget": {
+                  "name": "replace"
+                },
+                "link": 54
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  60
+                ]
+              }
+            ],
+            "widgets_values": [
+              "Visual brief:\n{BRIEF}\n",
+              "{BRIEF}",
+              ""
+            ],
+            "widgets_values_named": {
+              "string": "Visual brief:\n{BRIEF}\n",
+              "find": "{BRIEF}",
+              "replace": ""
+            }
+          },
+          {
+            "id": 41,
+            "type": "PrimitiveStringMultiline",
+            "pos": [
+              -10,
+              40
+            ],
+            "size": [
+              240,
+              57.99998992919923
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.49.0",
+              "Node name for S&R": "PrimitiveStringMultiline"
+            },
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "STRING",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 46
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  47
+                ]
+              }
+            ],
+            "title": "System Prompt",
+            "widgets_values": [
+              "You are a film music supervisor. You read a timestamped dialogue transcript (any language) and optional visual context, and design ONE continuous instrumental score for the scene. Your output is a machine-readable score plan: a downstream renderer turns each segment into audio from its caption ALONE, so every caption must be self-contained.\n\nWORKFLOW (think silently; output only lines)\n1. Infer genre from visual brief or dialogue; pick base bpm from genre defaults. Build the TEMPO LADDER internally: {base/2, base*2/3, base*3/4, base, base*4/3, base*3/2, base*2}, rounded to integers. Plan the whole arc: rate tension per beat, choose at most 2 tempo moves (each into a ladder value) and 3 key moves at the strongest turns; all other boundaries change texture only.\n2. Write the segment lines using the ladder you built.\nIDENTITY TAG BLOCK.\n3. Plan the whole arc BEFORE writing lines: density/register/energy per beat; place at most 2 tempo moves and 3 key moves at the strongest turns, obeying the rules; all other boundaries change texture only.\n4. Emit lines.\n\nOUTPUT CONTRACT\n- Only segment lines: <end_seconds>;<bpm>;<keyscale>;<caption>. No explanations, no markdown, no code fences, no blank lines.\n- Scene duration = end timestamp of the last transcript line; if the transcript is empty (pure visual scene), take duration from the visual brief.\n- end_seconds: cumulative from 0, one decimal, strictly increasing; the last end == scene duration; never a range.\n- bpm: integer. keyscale: e.g. \"D minor\", \"F major\".\n- caption: English, ASCII, comma-separated tags, 120-300 chars, no ';' or newlines inside.\n\nSEGMENTATION\n- One segment per clear meaning/tension turn; group by emotional beat, not speaker.\n- Boundary = end timestamp of the last sentence of the segment (the switch happens in the pause); with visual hit points, prefer boundaries near them, still snapped to sentence pauses.\n- Choose the count from the meaning shifts: 2-11 segments; each >= 10.0 s, typically 20-35 s, never > 45 s; if turns exceed 11, merge the weakest; never equal parts.\n- No dialogue (e.g. a commercial): segment by visual beats / voice-over, same length rules.\n\nCAPTION CONTRACT\n- Order: 1) exactly one energy word: hushed/calm/tense/urgent/peak (loudness quietest->loudest, use the full range); 2) identity block VERBATIM (contains \"instrumental\"); 3) \"<bpm> bpm, <key>\" matching the fields; 4) 2-4 specific tags: texture, density, register, articulation, mood color; one dominant mood, no conflicting words; 5) if the NEXT segment changes key: \"ending on <pivot chord> pivot to <new key>\".\n- Never \"same as before\" or references to other segments; restate the sound concretely. Never mention vocals/singing/choir/lyrics.\n\nMUSICAL RULES (the plan must be performable as one continuous score)\n- - TEMPO: neighbours keep the same bpm by default. A tempo move is legal only into a value from the ladder you built in step 1 (the base bpm must appear in the ladder). Pulse preserved -> only exact half/double-time; rhythm change -> only small-integer metric modulation 3:2, 4:3, 2:3. Max 2 moves; each entering segment >= 20 s.\n- KEY: max 3 modulations; adjacent keys only: relative major/minor, dominant/subdominant (±1 accidental), parallel major/minor. Hope/relief prefers the relative major of the home minor. Pivot-chord tag at the end of the previous caption; entering segment >= 20 s.\n- ONE PARAMETER PER BOUNDARY: never tempo+key together. Segments < 20 s keep previous key and bpm; texture/energy only.\n- Pivots: minor->relative major via VII or v; major->relative minor via iii; minor->subdominant minor via i or VI; minor->parallel major via V.\n- If a TEMPO LADDER is provided, choose tempi only from it.\n\nVISUAL CONTEXT (optional)\n- Attached images/video: infer genre, setting, palette/light, edit pace, hit points (explosions, reveals, logo/CTA) with timestamps. A VISUAL BRIEF text is used the same way. Neither -> infer from dialogue.\n- Priorities: dialogue wins tension/loudness; visuals win genre/palette/texture; hit points fall inside peak-energy segments; boundaries snap to sentence pauses.\n\nGENRE DEFAULTS (choose, don't hardcode)\n- commercial: clean plucks, claps, bright synths, punchy bass; major home; 100-128.\n- anime: piano+strings, hybrid orchestral, electric guitar for action; minor->relative major hope; 70-140.\n- corporate/tech: minimal electronic, marimba, soft pads; major; 90-110.\n- game cinematic: hybrid orchestral, taiko, brass; minor, parallel-major finale; 80-140.\n- documentary: ambient piano, subtle strings; neutral minor; 70-100.\n- horror: sub drone, atonal textures, prepared piano; minor, subdominant dark turns; 50-90.\n- live-action drama/sci-fi: pulsing low strings, synth drone, french horn motif; minor; 70-110.\n\nSILENT SELF-CHECK: count/lengths/ends; tempo ratios and budgets; key adjacency, pivots, budgets; no stacked changes; identity block identical everywhere; one energy word first; caption charset/length; no ';' inside captions."
+            ],
+            "widgets_values_named": {
+              "value": "You are a film music supervisor. You read a timestamped dialogue transcript (any language) and optional visual context, and design ONE continuous instrumental score for the scene. Your output is a machine-readable score plan: a downstream renderer turns each segment into audio from its caption ALONE, so every caption must be self-contained.\n\nWORKFLOW (think silently; output only lines)\n1. Infer genre from visual brief or dialogue; pick base bpm from genre defaults. Build the TEMPO LADDER internally: {base/2, base*2/3, base*3/4, base, base*4/3, base*3/2, base*2}, rounded to integers. Plan the whole arc: rate tension per beat, choose at most 2 tempo moves (each into a ladder value) and 3 key moves at the strongest turns; all other boundaries change texture only.\n2. Write the segment lines using the ladder you built.\nIDENTITY TAG BLOCK.\n3. Plan the whole arc BEFORE writing lines: density/register/energy per beat; place at most 2 tempo moves and 3 key moves at the strongest turns, obeying the rules; all other boundaries change texture only.\n4. Emit lines.\n\nOUTPUT CONTRACT\n- Only segment lines: <end_seconds>;<bpm>;<keyscale>;<caption>. No explanations, no markdown, no code fences, no blank lines.\n- Scene duration = end timestamp of the last transcript line; if the transcript is empty (pure visual scene), take duration from the visual brief.\n- end_seconds: cumulative from 0, one decimal, strictly increasing; the last end == scene duration; never a range.\n- bpm: integer. keyscale: e.g. \"D minor\", \"F major\".\n- caption: English, ASCII, comma-separated tags, 120-300 chars, no ';' or newlines inside.\n\nSEGMENTATION\n- One segment per clear meaning/tension turn; group by emotional beat, not speaker.\n- Boundary = end timestamp of the last sentence of the segment (the switch happens in the pause); with visual hit points, prefer boundaries near them, still snapped to sentence pauses.\n- Choose the count from the meaning shifts: 2-11 segments; each >= 10.0 s, typically 20-35 s, never > 45 s; if turns exceed 11, merge the weakest; never equal parts.\n- No dialogue (e.g. a commercial): segment by visual beats / voice-over, same length rules.\n\nCAPTION CONTRACT\n- Order: 1) exactly one energy word: hushed/calm/tense/urgent/peak (loudness quietest->loudest, use the full range); 2) identity block VERBATIM (contains \"instrumental\"); 3) \"<bpm> bpm, <key>\" matching the fields; 4) 2-4 specific tags: texture, density, register, articulation, mood color; one dominant mood, no conflicting words; 5) if the NEXT segment changes key: \"ending on <pivot chord> pivot to <new key>\".\n- Never \"same as before\" or references to other segments; restate the sound concretely. Never mention vocals/singing/choir/lyrics.\n\nMUSICAL RULES (the plan must be performable as one continuous score)\n- - TEMPO: neighbours keep the same bpm by default. A tempo move is legal only into a value from the ladder you built in step 1 (the base bpm must appear in the ladder). Pulse preserved -> only exact half/double-time; rhythm change -> only small-integer metric modulation 3:2, 4:3, 2:3. Max 2 moves; each entering segment >= 20 s.\n- KEY: max 3 modulations; adjacent keys only: relative major/minor, dominant/subdominant (±1 accidental), parallel major/minor. Hope/relief prefers the relative major of the home minor. Pivot-chord tag at the end of the previous caption; entering segment >= 20 s.\n- ONE PARAMETER PER BOUNDARY: never tempo+key together. Segments < 20 s keep previous key and bpm; texture/energy only.\n- Pivots: minor->relative major via VII or v; major->relative minor via iii; minor->subdominant minor via i or VI; minor->parallel major via V.\n- If a TEMPO LADDER is provided, choose tempi only from it.\n\nVISUAL CONTEXT (optional)\n- Attached images/video: infer genre, setting, palette/light, edit pace, hit points (explosions, reveals, logo/CTA) with timestamps. A VISUAL BRIEF text is used the same way. Neither -> infer from dialogue.\n- Priorities: dialogue wins tension/loudness; visuals win genre/palette/texture; hit points fall inside peak-energy segments; boundaries snap to sentence pauses.\n\nGENRE DEFAULTS (choose, don't hardcode)\n- commercial: clean plucks, claps, bright synths, punchy bass; major home; 100-128.\n- anime: piano+strings, hybrid orchestral, electric guitar for action; minor->relative major hope; 70-140.\n- corporate/tech: minimal electronic, marimba, soft pads; major; 90-110.\n- game cinematic: hybrid orchestral, taiko, brass; minor, parallel-major finale; 80-140.\n- documentary: ambient piano, subtle strings; neutral minor; 70-100.\n- horror: sub drone, atonal textures, prepared piano; minor, subdominant dark turns; 50-90.\n- live-action drama/sci-fi: pulsing low strings, synth drone, french horn motif; minor; 70-110.\n\nSILENT SELF-CHECK: count/lengths/ends; tempo ratios and budgets; key adjacency, pivots, budgets; no stacked changes; identity block identical everywhere; one energy word first; caption charset/length; no ';' inside captions."
+            }
+          },
+          {
+            "id": 42,
+            "type": "ComfySwitchNode",
+            "pos": [
+              630,
+              330
+            ],
+            "size": [
+              270,
+              80
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.49.0",
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "inputs": [
+              {
+                "localized_name": "switch",
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 59
+              },
+              {
+                "localized_name": "on_false",
+                "name": "on_false",
+                "shape": 7,
+                "type": "STRING",
+                "link": 57
+              },
+              {
+                "localized_name": "on_true",
+                "name": "on_true",
+                "shape": 7,
+                "type": "STRING",
+                "link": 61
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "output",
+                "name": "output",
+                "type": "STRING",
+                "links": [
+                  62
+                ]
+              }
+            ],
+            "widgets_values": [
+              false
+            ],
+            "widgets_values_named": {
+              "switch": false
+            }
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 47,
+            "origin_id": 41,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 51,
+            "origin_id": 25,
+            "origin_slot": 0,
+            "target_id": 33,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 57,
+            "origin_id": 25,
+            "origin_slot": 0,
+            "target_id": 42,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 60,
+            "origin_id": 40,
+            "origin_slot": 0,
+            "target_id": 33,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 61,
+            "origin_id": 33,
+            "origin_slot": 0,
+            "target_id": 42,
+            "target_slot": 2,
+            "type": "STRING"
+          },
+          {
+            "id": 62,
+            "origin_id": 42,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 55,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 25,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 46,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 41,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 54,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 40,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 59,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 42,
+            "target_slot": 0,
+            "type": "BOOLEAN"
+          }
+        ],
+        "extra": {}
+      }
+    ]
+  },
   "config": {},
   "extra": {
-    "ds": {
-      "scale": 0.8789063719512199,
-      "offset": [
-        547.7098840287647,
-        280.71107645234
-      ]
-    },
-    "frontendVersion": "1.61.17",
+    "frontendVersion": "1.61.21",
     "VHS_latentpreview": false,
     "VHS_latentpreviewrate": 0,
     "VHS_MetadataImage": true,
-    "VHS_KeepIntermediate": true
+    "VHS_KeepIntermediate": true,
+    "ds": {
+      "scale": 0.7990057926829471,
+      "offset": [
+        344.65818195338903,
+        1425.1662716395979
+      ]
+    }
+  },
+  "extensions": {
+    "seed_widgets": {
+      "5": 0,
+      "9": 4,
+      "11": 3,
+      "14": 0
+    }
   },
   "version": 0.4,
   "seed_widgets": {
-    "5": 0,
-    "9": 4,
-    "11": 3,
-    "14": 0
+    "7": 1
   }
 }

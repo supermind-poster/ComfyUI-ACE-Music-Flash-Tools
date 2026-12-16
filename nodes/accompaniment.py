@@ -852,6 +852,8 @@ class AceFlashAccompaniment:
                             "tooltip": "seamless only, optional: '### 2' then 'V: Vocal' / 'V: Ins' bars (L:1/16, 4/4, each ending in |); '### end' = closing bars."}),
                 "candidates": ("INT", {"default": 8, "min": 1, "max": 32,
                                "tooltip": "seamless only: score variants tried before an anchored join."}),
+                "auto_anchors": ("BOOLEAN", {"default": False,
+                                "tooltip": "seamless only: let the LM write a short transition bridge (2 bars) at every segment boundary, conditioned on the segment it opens (its caption/plan and key/tempo changes). Both sides of each join then share identical notation — the previous segment is chosen to lead into the bridge, the next one starts verbatim from it — so everything is seamless without typing anchors by hand. Manual anchors keep priority over the auto ones."}),
             },
         }
 
@@ -868,12 +870,12 @@ class AceFlashAccompaniment:
             steps=15, keyscale="D minor", blend_strength=0.75, blend_seconds=3.0, generation="chunked",
             overlap_curve="linear_mid", window="centered",
             music_gain_db=-12.0, duck_depth=0.65, voice_gain_db=0.0,
-            transition="none", anchors="", candidates=8):
+            transition="none", anchors="", candidates=8, auto_anchors=False):
         if generation == "seamless":
             from .seamless import render_seamless  # imports helpers from this module
             return render_seamless(clip, model, vae, audio, segments, seed, steps, keyscale, blend_seconds,
                                    overlap_curve, window, music_gain_db, duck_depth, voice_gain_db,
-                                   transition, anchors, candidates)
+                                   transition, anchors, candidates, auto_anchors)
         voice_wave = audio["waveform"]
         rate = audio["sample_rate"]
         if voice_wave.ndim == 2:

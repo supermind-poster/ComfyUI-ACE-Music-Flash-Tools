@@ -1,0 +1,1264 @@
+{
+  "id": "d198ab59-4d6d-4415-9b22-fb9ff6506a2c",
+  "revision": 0,
+  "last_node_id": 20,
+  "last_link_id": 30,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        340,
+        98
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "CheckpointLoaderSimple"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "widgets_values": [
+        "ace_music_v1_flash_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "ckpt_name": "ace_music_v1_flash_bf16.safetensors"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadAudio",
+      "pos": [
+        0,
+        900
+      ],
+      "size": [
+        340,
+        200
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "LoadAudio"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "timeline.opus",
+        null
+      ],
+      "widgets_values_named": {
+        "audio": "test hum (danger volume level).mp3",
+        "upload": null
+      }
+    },
+    {
+      "id": 3,
+      "type": "AceFlashAudioTrim",
+      "pos": [
+        400,
+        900
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "AceFlashAudioTrim"
+      },
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 1
+        },
+        {
+          "name": "mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "mode"
+          }
+        },
+        {
+          "name": "start_seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "start_seconds"
+          }
+        },
+        {
+          "name": "end_seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "end_seconds"
+          }
+        },
+        {
+          "name": "threshold_db",
+          "type": "FLOAT",
+          "widget": {
+            "name": "threshold_db"
+          }
+        },
+        {
+          "name": "pad_seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "pad_seconds"
+          }
+        },
+        {
+          "name": "normalize_peak",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "normalize_peak"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            3,
+            8,
+            25,
+            26
+          ]
+        },
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "silence_both",
+        0.0,
+        0.0,
+        -40.0,
+        0.25,
+        false
+      ],
+      "widgets_values_named": {
+        "mode": "silence_both",
+        "start_seconds": 0.0,
+        "end_seconds": 0.0,
+        "threshold_db": -40.0,
+        "pad_seconds": 0.25,
+        "normalize_peak": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "AceFlashQwen3ASRLoader",
+      "pos": [
+        400,
+        1240
+      ],
+      "size": [
+        340,
+        100
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "AceFlashQwen3ASRLoader"
+      },
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "QWEN3_ASR_MODEL",
+          "type": "QWEN3_ASR_MODEL",
+          "links": [
+            2,
+            24
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen3_asr_1.7b_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "model_name": "qwen3_asr_1.7b_bf16.safetensors"
+      }
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        800,
+        1240
+      ],
+      "size": [
+        360,
+        220
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 30
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "Score",
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 7,
+      "type": "AceFlashAccompaniment",
+      "pos": [
+        800,
+        0
+      ],
+      "size": [
+        420,
+        560
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "AceFlashAccompaniment"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 5
+        },
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 6
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 7
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 8
+        },
+        {
+          "name": "segments",
+          "type": "STRING",
+          "widget": {
+            "name": "segments"
+          },
+          "link": 22
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "keyscale",
+          "type": "STRING",
+          "widget": {
+            "name": "keyscale"
+          }
+        },
+        {
+          "name": "blend_strength",
+          "type": "FLOAT",
+          "widget": {
+            "name": "blend_strength"
+          }
+        },
+        {
+          "name": "blend_seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "blend_seconds"
+          }
+        },
+        {
+          "name": "generation",
+          "type": "COMBO",
+          "widget": {
+            "name": "generation"
+          }
+        },
+        {
+          "name": "overlap_curve",
+          "type": "COMBO",
+          "widget": {
+            "name": "overlap_curve"
+          }
+        },
+        {
+          "name": "window",
+          "type": "COMBO",
+          "widget": {
+            "name": "window"
+          }
+        },
+        {
+          "name": "music_gain_db",
+          "type": "FLOAT",
+          "widget": {
+            "name": "music_gain_db"
+          }
+        },
+        {
+          "name": "duck_depth",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duck_depth"
+          }
+        },
+        {
+          "name": "voice_gain_db",
+          "type": "FLOAT",
+          "widget": {
+            "name": "voice_gain_db"
+          }
+        },
+        {
+          "name": "transition",
+          "type": "COMBO",
+          "widget": {
+            "name": "transition"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "backing",
+          "type": "AUDIO",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "widgets_values": [
+        "36.1;96;C minor;Tense cinematic underscore, low pulsing strings and deep drone on C, ticking percussion like a countdown clock, steadily rising suspense, instrumental only, no vocals, no singing\n84.9;96;C minor;Same pulsing strings, C drone and ticking percussion as before, denser ostinato into urgent crisis, heavy taiko hits and brass stabs, ends on an Eb major chord, instrumental only, no vocals, no singing\n130.2;96;Eb major;Same string body pivoting through the Eb major chord into the relative major, dramatic tension turning to fragile hope, solo piano over the dark drone, hesitant then determined swell, instrumental only, no vocals, no singing\n184.6;96;Eb major;Same piano and drone easing back, suspense and dread, sparse piano notes and tremolo strings like a storm front, distant pulsing rhythm, ends on a Bb major dominant chord, instrumental only, no vocals, no singing\n239.4;96;Eb major;Same strings and piano opening out through the Bb dominant back to Eb major, triumphant resolution, warm heroic brass and soaring strings, calm confident landing mood, emotional release, instrumental only, no vocals, no singing",
+        42,
+        "fixed",
+        15,
+        "D minor",
+        0.75,
+        3.0,
+        "seamless",
+        "linear_mid",
+        "centered",
+        -12.0,
+        0.65,
+        0.0,
+        "none",
+        "",
+        8
+      ],
+      "widgets_values_named": {
+        "segments": "36.1;90;Tense cinematic underscore, low pulsing strings and deep drone, ticking percussion like a countdown clock, steadily rising suspense, instrumental only, no vocals, no singing\n84.9;120;Urgent crisis music, driving ostinato strings, heavy taiko hits, brass stabs, fast-building panic tension, instrumental only, no vocals, no singing\n130.2;95;Dramatic tension turning to fragile hope, solo piano and strings over a dark drone, hesitant then determined swell, instrumental only, no vocals, no singing\n184.6;80;Suspense and dread, sparse piano notes, tremolo strings like a storm front, distant pulsing rhythm, instrumental only, no vocals, no singing\n239.4;100;Triumphant resolution, warm heroic brass and choir pads, soaring strings, calm confident landing mood, emotional release, instrumental only, no vocals, no singing",
+        "seed": 42,
+        "control_after_generate": "fixed",
+        "steps": 15,
+        "keyscale": "D minor",
+        "blend_strength": 0.45,
+        "generation": "chunked",
+        "music_gain_db": -12.0,
+        "duck_depth": 0.65,
+        "voice_gain_db": 0.0,
+        "blend_seconds": 3.0,
+        "overlap_curve": "linear_mid"
+      }
+    },
+    {
+      "id": 8,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        1260,
+        0
+      ],
+      "size": [
+        360,
+        122
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "SaveAudioAdvanced"
+      },
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "acemusic/accompaniment/result",
+        "mp3",
+        "V0"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "acemusic/accompaniment/result",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    },
+    {
+      "id": 9,
+      "type": "MarkdownNote",
+      "pos": [
+        -700,
+        0
+      ],
+      "size": [
+        640,
+        640
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Accompaniment — epic music under a voice track",
+      "properties": {},
+      "widgets_values": [
+        "# Accompaniment — epic music under a voice track\n\n**Goal:** keep your voice/premix recording untouched and generate instrumental backing under it, chunk by chunk with a mood arc (tension -> crisis -> hope -> dread -> triumph).\n\n**You set:** the voice file in Load Audio (copy it into ComfyUI/input first; the default below is timeline.opus), then read the ASR transcript preview and rewrite the Accompaniment node's `segments` (end_seconds;bpm;caption per line) to your scene's timings and moods. Seed/steps/gains as usual.\n\n**Flow:** Trim Reference Audio cleans silence edges -> Qwen3-ASR Transcribe + Align (this pack's Qwen3-ASR Loader + forced aligner, models/asr; Qwen3.5-9B CLIP) transcribes/times the voice (previewed as timestamped transcript) -> Generate Text writes mood segments -> Accompaniment generates one backing chunk per segment at its tempo, crossfades the joins, and duck-mixes everything under your untouched voice -> Save.\n\n**Expected output:** the full-length mix at `acemusic/accompaniment/result` (voice unchanged, generated score underneath). Alignment is chunk-level (duration/tempo/mood per chunk), not word-level — the model has no audio input, so it cannot follow exact syllable timing.\n\nOptional ASR models: qwen3_asr_1.7b_bf16.safetensors in models/asr (also works with the 0.6B file if present).\n\n**Qwen3-ASR Transcribe + Align (LLM):** the planner node above transcribes the voice with Qwen3-ASR, times every word with the forced aligner, and the Qwen3.5-9B text LLM splits the timestamped transcript into mood segments (segments output) by meaning and tension. Edit the resulting lines (or the context/target_segments widgets) before running — the plan is fully editable text.\n\nThe Accompaniment node's `backing` output is the generated score alone (48 kHz, no voice, before duck mixing) \\u2014 saved next to the mix as `acemusic/accompaniment/backing` for reuse/remixing.\n\n**Generate Text:** the Qwen3-ASR Transcribe + Align node above runs in transcript-only mode (`generate_segments` off) \\u2014 it transcribes the voice with Qwen3-ASR and times every word with the forced aligner. The standard Generate Text node writes the mood segments from the system-prompt primitive (wired into its `system_prompt` field), the instruction primitive and the timestamped transcript; its `generated_text` output is previewed and feeds Accompaniment directly. If Accompaniment complains about a line, copy the preview text into its `segments` widget after removing the offending lines.\n\n**ABC generation:** the LM writes an ABC fragment per segment; each following segment opens with the previous segment's closing bars prepended verbatim (identical notation at the join), segments are rendered and their latents/codes assembled on one timeline, then one weld pass (`blend_strength`) melts the joins. All conditioning is encoded and assembled on one timeline before generation (each segment's codes inherit the previous segment's tail codes over the shared bars); `generation=single_pass` renders once from full noise over that assembled conditioning, `generation=chunked` renders per segment and welds the joins."
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 10,
+      "type": "CLIPLoader",
+      "pos": [
+        0,
+        -320
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          }
+        },
+        {
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen3.5_9b_int8_convrot.safetensors",
+        "stable_diffusion"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3.5_9b_int8_convrot.safetensors",
+        "type": "stable_diffusion"
+      }
+    },
+    {
+      "id": 11,
+      "type": "AceFlashQwen3ASRLoader",
+      "pos": [
+        400,
+        1460
+      ],
+      "size": [
+        340,
+        100
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "AceFlashQwen3ASRLoader"
+      },
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "QWEN3_ASR_MODEL",
+          "type": "QWEN3_ASR_MODEL",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen3_forced_aligner_0.6b_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "model_name": "qwen3_forced_aligner_0.6b_bf16.safetensors"
+      }
+    },
+    {
+      "id": 13,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        1260,
+        160
+      ],
+      "size": [
+        360,
+        122
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "SaveAudioAdvanced"
+      },
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "acemusic/accompaniment/backing",
+        "mp3",
+        "V0"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "acemusic/accompaniment/backing",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    },
+    {
+      "id": 14,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        800,
+        -980
+      ],
+      "size": [
+        420,
+        280
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "inputs": [
+        {
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "title": "Caption",
+      "widgets_values": [
+        "Split this dialogue scene into consecutive mood segments — choose the number yourself from the meaning shifts in the dialogue (2 to 11 segments for a scene this length): one segment per clear tension or topic change, each at least about 10 seconds long. Lengths must follow the meaning and will typically be unequal; do NOT divide the scene into equal parts. For each segment output one line exactly in this format: <end_seconds>;<bpm>;<keyscale>;<short English mood caption for instrumental backing music, no vocals>. Ends are cumulative seconds from the start (the first field is only the end second, never a range like 0.0-15.8); the last end must be 239. Base the segments on the meaning and tension of the dialogue, and place boundaries at the sentence timestamps where the meaning shifts. Continuity is essential: all segments are ONE continuous film score, not separate tracks. First invent one consistent score identity — a core instrumentation palette, a tonal plan (a home key that may modulate at major turns), optionally a recurring motif — and keep that identity in EVERY caption. Each caption must name what carries over from the previous segment and what changes, e.g. 'same low pulsing strings and dark drone as before, tension rises with faster ostinato and distant brass'. Musical rules — obey them strictly; players and listeners cannot follow arbitrary jumps: (1) TEMPO: keep the SAME bpm in neighbouring segments. If the rhythm (pulse / ostinato pattern) is preserved, the tempo may only change by an exact multiple of two — half-time or double-time metric modulation (e.g. 90 -> 180 or 90 -> 45, where the beat divides exactly). If the rhythm itself changes, the tempo change must be a mathematical metric modulation: new bpm = old bpm x (a) / (b) with small integers a and b (e.g. 3:2, 4:3, 2:3) through an equivalent shared subdivision, so both pulses interlock exactly at the boundary. Never an arbitrary tempo move like 90 -> 103 or 128 -> 80. Arc the tension with density, register and tension instead of tempo. (2) KEY: change one musical parameter at a time — if the tempo moves noticeably, the key stays; if the key modulates, the tempo stays. Adjacent keys must be closely related: relative major/minor (same key signature), dominant or subdominant direction (signature differs by one accidental), or parallel major/minor. Prepare every modulation with a pivot chord named in the previous caption (e.g. 'ends on a G major dominant chord pivoting to G minor'); hope turns prefer the relative major of the home minor — same signature, no rough jump. Never stack a distant key change on top of a tempo change. (3) Short segments (under about 20 seconds) keep the same key and tempo and change only texture and density. (4) Every caption names the carry-over (same pulse rhythm, ostinato pattern, drone note, instrumentation) and, when the next segment modulates, the pivot chord it ends on. (5) TENSION: make each caption's tension unmistakable — calm segments say sparse/quiet/soft/gentle, tense segments say urgent/driving/intense/panic; the node turns these words into backing loudness (calm quieter, tense louder: wide dynamics that follow the scene). Output ONLY the segment lines, nothing else.\n\nDialogue transcript with timestamps:"
+      ],
+      "widgets_values_named": {
+        "value": "Split this dialogue scene into consecutive mood segments — choose the number yourself from the meaning shifts in the dialogue (2 to 11 segments for a scene this length): one segment per clear tension or topic change, each at least about 10 seconds long. Lengths must follow the meaning and will typically be unequal; do NOT divide the scene into equal parts. For each segment output one line exactly in this format: <end_seconds>;<bpm>;<keyscale>;<short English mood caption for instrumental backing music, no vocals>. Ends are cumulative seconds from the start (the first field is only the end second, never a range like 0.0-15.8); the last end must be 239. Base the segments on the meaning and tension of the dialogue, and place boundaries at the sentence timestamps where the meaning shifts. Continuity is essential: all segments are ONE continuous film score, not separate tracks. First invent one consistent score identity — a core instrumentation palette, a tonal plan (a home key that may modulate at major turns), optionally a recurring motif — and keep that identity in EVERY caption. Each caption must name what carries over from the previous segment and what changes, e.g. 'same low pulsing strings and dark drone as before, tension rises with faster ostinato and distant brass'. Musical rules — obey them strictly; players and listeners cannot follow arbitrary jumps: (1) TEMPO: keep the SAME bpm in neighbouring segments. If the rhythm (pulse / ostinato pattern) is preserved, the tempo may only change by an exact multiple of two — half-time or double-time metric modulation (e.g. 90 -> 180 or 90 -> 45, where the beat divides exactly). If the rhythm itself changes, the tempo change must be a mathematical metric modulation: new bpm = old bpm x (a) / (b) with small integers a and b (e.g. 3:2, 4:3, 2:3) through an equivalent shared subdivision, so both pulses interlock exactly at the boundary. Never an arbitrary tempo move like 90 -> 103 or 128 -> 80. Arc the tension with density, register and tension instead of tempo. (2) KEY: change one musical parameter at a time — if the tempo moves noticeably, the key stays; if the key modulates, the tempo stays. Adjacent keys must be closely related: relative major/minor (same key signature), dominant or subdominant direction (signature differs by one accidental), or parallel major/minor. Prepare every modulation with a pivot chord named in the previous caption (e.g. 'ends on a G major dominant chord pivoting to G minor'); hope turns prefer the relative major of the home minor — same signature, no rough jump. Never stack a distant key change on top of a tempo change. (3) Short segments (under about 20 seconds) keep the same key and tempo and change only texture and density. (4) Every caption names the carry-over (same pulse rhythm, ostinato pattern, drone note, instrumentation) and, when the next segment modulates, the pivot chord it ends on. (5) TENSION: make each caption's tension unmistakable — calm segments say sparse/quiet/soft/gentle, tense segments say urgent/driving/intense/panic; the node turns these words into backing loudness (calm quieter, tense louder: wide dynamics that follow the scene). Output ONLY the segment lines, nothing else.\n\nDialogue transcript with timestamps:"
+      }
+    },
+    {
+      "id": 15,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        800,
+        -660
+      ],
+      "size": [
+        420,
+        180
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "inputs": [
+        {
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "title": "Caption",
+      "widgets_values": [
+        "You are a film music supervisor planning an instrumental film score. You analyse the meaning and tension arc of a dialogue scene with timestamps and answer with a segment list only: one line per segment in the exact format requested, nothing else — no explanations, no markdown, no code fences."
+      ],
+      "widgets_values_named": {
+        "value": "You are a film music supervisor planning an instrumental film score. You analyse the meaning and tension arc of a dialogue scene with timestamps and answer with a segment list only: one line per segment in the exact format requested, nothing else — no explanations, no markdown, no code fences."
+      }
+    },
+    {
+      "id": 16,
+      "type": "StringConcatenate",
+      "pos": [
+        1260,
+        -700
+      ],
+      "size": [
+        340,
+        150
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "inputs": [
+        {
+          "name": "string_a",
+          "type": "STRING",
+          "widget": {
+            "name": "string_a"
+          },
+          "link": 17
+        },
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "widget": {
+            "name": "string_b"
+          },
+          "link": 29
+        },
+        {
+          "name": "delimiter",
+          "type": "STRING",
+          "widget": {
+            "name": "delimiter"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "widgets_values": [
+        "",
+        "",
+        "\n\n"
+      ],
+      "widgets_values_named": {
+        "string_a": "",
+        "string_b": "",
+        "delimiter": "\n\n"
+      }
+    },
+    {
+      "id": 17,
+      "type": "TextGenerateV2",
+      "pos": [
+        1640,
+        -760
+      ],
+      "size": [
+        430,
+        420
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "TextGenerateV2",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 21
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 19
+        },
+        {
+          "name": "images.image1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "videos.video1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "audios.audio1",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "system_prompt",
+          "type": "STRING",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generated_text",
+          "type": "STRING",
+          "links": [
+            22,
+            23
+          ]
+        },
+        {
+          "name": "thinking",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "model_state",
+          "type": "MODEL_STATE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "",
+        4096,
+        "on",
+        0.7,
+        64,
+        0.95,
+        0.05,
+        1.05,
+        0,
+        42,
+        true,
+        true,
+        "auto"
+      ],
+      "widgets_values_named": {
+        "prompt": "",
+        "max_length": 4096,
+        "sampling_mode": "on",
+        "sampling_mode.temperature": 0.7,
+        "sampling_mode.top_k": 64,
+        "sampling_mode.top_p": 0.95,
+        "sampling_mode.min_p": 0.05,
+        "sampling_mode.repetition_penalty": 1.05,
+        "sampling_mode.presence_penalty": 0,
+        "sampling_mode.seed": 42,
+        "thinking": true,
+        "use_default_template": true,
+        "mtp": "auto"
+      }
+    },
+    {
+      "id": 18,
+      "type": "PreviewAny",
+      "pos": [
+        2100,
+        -760
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "Score",
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 19,
+      "type": "AceFlashQwen3ASRTranscribe",
+      "pos": [
+        800,
+        900
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "AceFlashQwen3ASRTranscribe"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "QWEN3_ASR_MODEL",
+          "link": 24
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 25
+        },
+        {
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          }
+        },
+        {
+          "name": "context",
+          "type": "STRING",
+          "widget": {
+            "name": "context"
+          }
+        },
+        {
+          "name": "max_new_tokens",
+          "type": "INT",
+          "widget": {
+            "name": "max_new_tokens"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            27
+          ]
+        },
+        {
+          "name": "language",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "auto",
+        "",
+        4096
+      ],
+      "widgets_values_named": {
+        "language": "auto",
+        "context": "",
+        "max_new_tokens": 4096
+      }
+    },
+    {
+      "id": 20,
+      "type": "AceFlashAlign",
+      "pos": [
+        800,
+        1240
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "AceFlashAlign"
+      },
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 26
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 27
+        },
+        {
+          "name": "aligner_model",
+          "type": "QWEN3_ASR_MODEL",
+          "link": 28
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transcript",
+          "type": "STRING",
+          "links": [
+            29,
+            30
+          ]
+        }
+      ],
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "AUDIO"
+    ],
+    [
+      5,
+      1,
+      1,
+      7,
+      0,
+      "CLIP"
+    ],
+    [
+      6,
+      1,
+      0,
+      7,
+      1,
+      "MODEL"
+    ],
+    [
+      7,
+      1,
+      2,
+      7,
+      2,
+      "VAE"
+    ],
+    [
+      8,
+      3,
+      0,
+      7,
+      3,
+      "AUDIO"
+    ],
+    [
+      9,
+      7,
+      0,
+      8,
+      0,
+      "AUDIO"
+    ],
+    [
+      16,
+      7,
+      2,
+      13,
+      0,
+      "AUDIO"
+    ],
+    [
+      17,
+      14,
+      0,
+      16,
+      0,
+      "STRING"
+    ],
+    [
+      19,
+      16,
+      0,
+      17,
+      1,
+      "STRING"
+    ],
+    [
+      20,
+      15,
+      0,
+      17,
+      5,
+      "STRING"
+    ],
+    [
+      21,
+      10,
+      0,
+      17,
+      0,
+      "CLIP"
+    ],
+    [
+      22,
+      17,
+      0,
+      7,
+      4,
+      "STRING"
+    ],
+    [
+      23,
+      17,
+      0,
+      18,
+      0,
+      "*"
+    ],
+    [
+      24,
+      4,
+      0,
+      19,
+      0,
+      "QWEN3_ASR_MODEL"
+    ],
+    [
+      25,
+      3,
+      0,
+      19,
+      1,
+      "AUDIO"
+    ],
+    [
+      26,
+      3,
+      0,
+      20,
+      0,
+      "AUDIO"
+    ],
+    [
+      27,
+      19,
+      0,
+      20,
+      1,
+      "STRING"
+    ],
+    [
+      28,
+      11,
+      0,
+      20,
+      2,
+      "QWEN3_ASR_MODEL"
+    ],
+    [
+      29,
+      20,
+      0,
+      16,
+      1,
+      "STRING"
+    ],
+    [
+      30,
+      20,
+      0,
+      6,
+      0,
+      "*"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8789063719512199,
+      "offset": [
+        547.7098840287647,
+        280.71107645234
+      ]
+    },
+    "frontendVersion": "1.61.17",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4,
+  "seed_widgets": {
+    "5": 0,
+    "9": 4,
+    "11": 3,
+    "14": 0
+  }
+}

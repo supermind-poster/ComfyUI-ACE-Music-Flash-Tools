@@ -110,7 +110,9 @@ def parse_segments(text, total_seconds):
     and de-duplicated by end (last occurrence wins), so slightly out-of-order
     or duplicated LLM lines still parse instead of raising.
     """
-    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S | re.I)
+    raw_text = text or ""
+    truncated_thinking = "<think>" in raw_text.lower() and "</think>" not in raw_text.lower()
+    text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.S | re.I)
     if "</think>" in text:
         text = text.split("</think>", 1)[1]
     if "<think>" in text.lower():
@@ -193,7 +195,12 @@ def parse_segments(text, total_seconds):
         segments.append(entry)
         start = entry["end"]
     if not segments:
-        raise ValueError("No segments: enter at least one 'end_seconds;bpm;caption' line")
+        hint = ("the LLM ran out of its token budget inside <think> before emitting any segment lines "
+                "(raise the Generate Text max_length, e.g. 8192, or shorten its thinking)"
+                if truncated_thinking else
+                "check the upstream planner/Generate Text output above — no line matched "
+                "'<end_seconds>;<bpm>;[<keyscale>;]<caption>'")
+        raise ValueError(f"No segments parsed ({hint}). Received: {raw_text.strip()[:300]!r}")
     return segments
 
 
@@ -826,7 +833,7 @@ class AceFlashAccompaniment:
                                              "tooltip": "Weld pass strength (like KSampler denoise) over the assembled latent/conditioning, chunked generation only (single_pass renders once and has no weld). NOT the segment mix ratio — that is fixed by blend_seconds/overlap_curve (50/50 at the blend-window midpoint). ~0.3 stays close to the per-segment renders (latent crossfade preserved), 0.75 (default) balances seam welding against fidelity \\u2014 best joins in testing, 1.0 = full re-render from the assembled conditioning (assembled latent, incl. its crossfade, ignored; only the code switch at the window midpoint carries the join)."}),
                 "blend_seconds": ("FLOAT", {"default": 3.0, "min": 0.0, "max": 15.0, "step": 0.1,
                                             "tooltip": "Join blend length in seconds; placement around the boundary per window mode (centered default: window [boundary-blend/2, boundary+blend/2], 50/50 on the boundary, codes switch on the boundary). In centered modes the previous segment is rendered playing this segment's opening bars across the second half of the window, so the old segment dissolves into the new material instead of being cut at the boundary. Bars are whole bars nearest to half the blend at the respective segment's tempo/meter. 0 = hard switch at the boundary."}),
-                "generation": (["chunked", "single_pass"], {"default": "chunked",
+                "generation": (["chunked", "single_pass", "seamless"], {"default": "chunked",
                                                            "tooltip": "How the backing is generated from the pre-assembled conditioning timeline: chunked = render each segment separately (each opening with the previous segment's closing bars and inheriting its tail music codes), assemble latents on one timeline, then weld; single_pass = render once from full noise over the assembled conditioning (ABC fragments only produced the music codes; there is no merged score and no weld pass)."}),
                 "overlap_curve": (["linear_mid", "equal_power", "sqrt", "square", "smoothstep", "early_switch", "late_switch", "inherit_full", "long_overlap", "short_overlap", "stochastic_linear", "stochastic_equal_power"], {"default": "linear_mid",
                                                                                                                                                                                      "tooltip": "Join blend curve (chunked assembly): latent fade shape and where music codes switch inside the blend window. linear_mid = linear ramp, codes switch at midpoint (default); equal_power = sin^2 crossfade; sqrt/square/smoothstep fade shapes; early_switch/late_switch = codes switch at 25%/75% of the window; inherit_full = previous segment's codes held through the whole overlap (switch at its end); long_overlap/short_overlap = shared-bars window x2 / x0.5 of blend_seconds."}),
@@ -840,14 +847,20 @@ class AceFlashAccompaniment:
                                             "tooltip": "Voice gain in decibels (0 = unity, untouched)."}),
                 "transition": (["none", "echo", "pause", "impact"], {"default": "none",
                                "tooltip": "Used where tempo changes by more than 6%: no shared bars there; the join is masked with an echo tail, a one-beat pause, or a riser + hit."}),
+                # Appended last so that saved workflows keep their widget order.
+                "anchors": ("STRING", {"multiline": True, "default": "",
+                            "tooltip": "seamless only, optional: '### 2' then 'V: Vocal' / 'V: Ins' bars (L:1/16, 4/4, each ending in |); '### end' = closing bars."}),
+                "candidates": ("INT", {"default": 8, "min": 1, "max": 32,
+                               "tooltip": "seamless only: score variants tried before an anchored join."}),
             },
         }
 
     DESCRIPTION = "Scores an existing voice/premix track with generated instrumental backing, ABC-continuously: the LM writes an ABC fragment per mood segment, every segment after the first opens with the previous segment's closing bars prepended verbatim (identical notation at the join) and inherits its tail music codes over the shared region. All conditioning (prompt/lyrics embeddings + music codes) is encoded per segment and assembled on one timeline before any generation; then either chunked (per-segment renders, latents overlap-added, one weld render melts the joins) or single_pass (one render from full noise over the assembled conditioning; ABC only produced the codes, no merged score, no weld) \\u2014 duck-mixed under the untouched voice; backing loudness follows per-segment tension (calm quieter, tense louder), and chunked joins glue on detected downbeats in each segment's own meter (3/4, 6/8, 7/8...). Alignment is chunk-level (duration/tempo/mood), not word-level."
-    RETURN_TYPES = ("AUDIO", "FLOAT", "AUDIO")
-    RETURN_NAMES = ("audio", "seconds", "backing")
+    RETURN_TYPES = ("AUDIO", "FLOAT", "AUDIO", "STRING")
+    RETURN_NAMES = ("audio", "seconds", "backing", "abc")
     OUTPUT_TOOLTIPS = ("Voice with generated backing ducked underneath, ready to save.", "Audio length in seconds (the voice track length).",
-                       "Generated backing only (no voice), 48 kHz stereo, before duck mixing.")
+                       "Generated backing only (no voice), 48 kHz stereo, before duck mixing.",
+                       "The score: one continuous ABC in seamless mode, per-segment fragments otherwise.")
     FUNCTION = "run"
     CATEGORY = "audio/ace_music_flash"
 
@@ -855,7 +868,12 @@ class AceFlashAccompaniment:
             steps=15, keyscale="D minor", blend_strength=0.75, blend_seconds=3.0, generation="chunked",
             overlap_curve="linear_mid", window="centered",
             music_gain_db=-12.0, duck_depth=0.65, voice_gain_db=0.0,
-            transition="none"):
+            transition="none", anchors="", candidates=8):
+        if generation == "seamless":
+            from .seamless import render_seamless  # imports helpers from this module
+            return render_seamless(clip, model, vae, audio, segments, seed, steps, keyscale, blend_seconds,
+                                   overlap_curve, window, music_gain_db, duck_depth, voice_gain_db,
+                                   transition, anchors, candidates)
         voice_wave = audio["waveform"]
         rate = audio["sample_rate"]
         if voice_wave.ndim == 2:
@@ -1026,4 +1044,5 @@ class AceFlashAccompaniment:
         mix = duck_waveforms(voice_wave, rate, timeline, gen_rate,
                              music_gain_db, voice_gain_db, duck_depth, normalize=True)
         backing = {"waveform": timeline.contiguous().float(), "sample_rate": gen_rate}
-        return ({"waveform": mix.float(), "sample_rate": rate}, mix.shape[-1] / rate, backing)
+        return ({"waveform": mix.float(), "sample_rate": rate}, mix.shape[-1] / rate, backing,
+                "\n\n".join(fragments))

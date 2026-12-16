@@ -180,6 +180,11 @@ for bad in ["10;90", "x;90;cap", "10;90;\n5;90;backwards"]:
         parse_segments(bad, 30.0); raise AssertionError(f"should fail: {bad!r}")
     except ValueError:
         pass
+# Truncated inside <think> (token budget exhausted): diagnostic must name the cause, not a bare "no segments"
+try:
+    parse_segments("<think>long reasoning with no final lines", 60.0); raise AssertionError("should fail")
+except ValueError as exc:
+    assert "token budget" in str(exc) and "8192" in str(exc), exc
 # --- Accompaniment ABC continuity helpers ---
 from pkg.nodes.accompaniment import _rms, _fix_backing_edges, _chunk_plan, _prepend_tail_bars, _append_head_bars, _trim_tail_bars, _shared_head_seconds
 assert _rms(torch.zeros(2, 3)) == 0.0 and abs(_rms(torch.tensor([3.0, 4.0])) - 3.5355339) < 1e-5
@@ -293,7 +298,30 @@ assert "bpm: 120" in _plan and "duration: 15.5" in _plan and "keyscale: D minor"
 # (former single-pass/unify mode tests removed with those modes)
 
 # --- Segment planner parsing (LLM output -> Accompaniment format) ---
-from pkg.nodes.segment_planner import parse_llm_segments, timestamped_transcript, asr_waveform, sentence_boundaries, snap_segments, _strip_thinking
+from pkg.nodes.segment_planner import parse_llm_segments, timestamped_transcript, asr_waveform, sentence_boundaries, snap_segments, _strip_thinking, build_instruction, SYSTEM, AceFlashSegmentPlanner, _smooth_bpm_sequence
+# Planner prompts: scene analysis first (genre/tension kind), palette from the scene's world,
+# anti-generic rules, and no single-template example anchoring the output
+assert "genre" in SYSTEM and "intensity" in SYSTEM and "generic epic string score" in SYSTEM
+_instr = build_instruction("into consecutive mood segments", 239.0, context="space landing")
+assert "239" not in _instr and "last end must be" not in _instr and "Scene briefing: space landing" in _instr
+assert "S<last_sentence_number>" in _instr and "do not output seconds at all" in _instr
+_instr_sec = build_instruction("into consecutive mood segments", 239.0, end_format="seconds")
+assert "copied exactly" in _instr_sec and "239" not in _instr_sec and "S<last_sentence_number>" not in _instr_sec
+assert "READ THE SCENE" in _instr and "CHOOSE THIS SCENE'S SCORE" in _instr and "Anti-generic" in _instr
+assert "at least two musical parameters" in _instr
+assert "same low pulsing strings and dark drone as before" not in _instr  # old anchoring example removed
+assert "metric modulation: new bpm = old bpm x" not in _instr  # old rigid tempo math removed
+assert AceFlashSegmentPlanner.INPUT_TYPES()["optional"]["thinking"][1]["default"] is True
+assert "TEMPO COHERENCE" in _instr and "ONE home tempo" in _instr and "rough compass" not in _instr
+assert "Keep the thinking COMPACT" in _instr
+# BPM jumps are confined: arbitrary jumps clamp to +/-10% of previous, exact metric snaps pass
+assert _smooth_bpm_sequence([90, 128, 80]) == [90, 99, 89], _smooth_bpm_sequence([90, 128, 80])
+assert _smooth_bpm_sequence([90, 180, 90]) == [90, 180, 90]
+assert _smooth_bpm_sequence([90, 45]) == [90, 45]
+assert _smooth_bpm_sequence([90, 135]) == [90, 135]
+assert _smooth_bpm_sequence([90, 95, 92]) == [90, 95, 92]
+_segs_bpm = parse_llm_segments("30;90;A minor;Calm pulse\n60;140;A minor;Rising\n90;70;A minor;Falling", 120.0)
+assert [s[1] for s in _segs_bpm] == [90, 99, 89], _segs_bpm
 assert _strip_thinking("<think>reasoning here</think>\n30;90;Tense strings") == "\n30;90;Tense strings"
 assert _strip_thinking("30;90;Tense strings") == "30;90;Tense strings"
 # Planner transcript-only mode (for external Generate Text): no LLM call, empty segments
@@ -303,13 +331,23 @@ _sp._asr_modules = lambda: (lambda m, w, r: ("One sentence. Two here!", "Russian
 try:
     _segs_out, _transcript_out = _sp.AceFlashSegmentPlanner().run(
         object(), "M", {"waveform": torch.zeros(1, 1, 48000), "sample_rate": 48000}, "", 0, generate_segments=False)
-    assert _segs_out == "" and _transcript_out.startswith("[0.0-]") and "Two here" in _transcript_out, (_segs_out, _transcript_out)
+    assert _segs_out == "" and _transcript_out.startswith("[#1 0.0-]") and "Two here" in _transcript_out, (_segs_out, _transcript_out)
 finally:
     _sp._asr_modules = _real_modules_fn
 _bounds = sentence_boundaries("[0.0-10.0] a.\n[10.0-25.5] b.\n[27.0-] c.", 40.0)
 assert _bounds == [10.0, 25.5, 40.0], _bounds
+_bounds_n = sentence_boundaries("[#1 0.0-10.0] a.\n[#2 10.0-25.5] b.\n[#3 27.0-] c.", 40.0)
+assert _bounds_n == [10.0, 25.5, 40.0], _bounds_n
 _snapped = snap_segments([(24.0, 90, "x"), (40.0, 100, "y")], _bounds, 40.0)
 assert [s[0] for s in _snapped] == [25.5, 40.0], _snapped
+# Snap is always-nearest now: a far-off LLM number still lands on a real sentence end
+_snapped_far = snap_segments([(28.0, 90, "x"), (45.0, 90, "y")], [10.0, 39.0, 45.0], 45.0)
+assert _snapped_far[0][0] == 39.0, _snapped_far
+# S<sentence> ends map to exact boundary seconds without the LLM copying seconds
+_segs_s = parse_llm_segments("S1;90;A minor;Calm\nS2;95;A minor;Rising\nS3;95;A minor;Hope", 40.0, [10.0, 25.5, 40.0])
+assert [s[0] for s in _segs_s] == [10.0, 25.5, 40.0], _segs_s
+_segs_s_clamp = parse_llm_segments("S99;90;A minor;Only", 40.0, [10.0, 25.5, 40.0])
+assert _segs_s_clamp[0][0] == 40.0, _segs_s_clamp
 # ComfyUI AUDIO is [batch, channels, samples]; Drama3 ASR wants [channels, samples]
 assert asr_waveform(torch.zeros(1, 2, 100)).shape == (2, 100)
 assert asr_waveform(torch.zeros(2, 100)).shape == (2, 100)
@@ -331,7 +369,7 @@ assert parse_llm_segments("no lines here", 100.0) == []
 segsmb=parse_llm_segments("30;90;Tense strings\n60;C minor dominant;Tempo remains steady", 100.0)
 assert segsmb[1][1]==90 and segsmb[1][3]=="C minor" and "dominant" in segsmb[1][2], segsmb
 ts = timestamped_transcript("One sentence. Two here!", [], 10.0, lambda t: t.split())
-assert ts.startswith("[0.0-]") and "[5.0-] Two here" in ts, ts
+assert ts.startswith("[#1 0.0-]") and "[#2 5.0-] Two here" in ts, ts
 # --- Bundled Qwen3-ASR nodes ---
 import pkg.nodes.qwen_asr as qa
 _shapes = []
@@ -349,7 +387,7 @@ if _names:
     assert out == "MODEL" and _got["path"].endswith(_names[0]), _got
 qa._asr_modules = lambda: (None, lambda m, w, r, t: [("One", 0.0, 0.3), ("sentence.", 0.3, 0.8), ("Two", 1.0, 1.2), ("here!", 1.2, 1.6)], lambda t: t.split())
 _out, = qa.AceFlashAlign().run({"waveform": torch.zeros(1, 1, 48000), "sample_rate": 48000}, "One sentence. Two here!", "ALIGNER")
-assert _out.startswith("[0.0-0.8] One sentence.") and "[1.0-1.6] Two here!" in _out, _out
+assert _out.startswith("[#1 0.0-0.8] One sentence.") and "[#2 1.0-1.6] Two here!" in _out, _out
 from pkg.nodes.segment_planner import _asr_modules
 _tr, _al, _words = _asr_modules()
 assert "qwen3_asr.asr" in _tr.__module__ and "qwen3_asr.align" in _al.__module__, (_tr.__module__, _al.__module__)

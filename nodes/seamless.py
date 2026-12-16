@@ -20,10 +20,13 @@ import comfy.samplers
 from comfy.text_encoders import ace_music_flash as flash
 from comfy_extras.nodes_ace import flash_sampling
 
-from .accompaniment import (_abc_key, _apply_tension_gain, _apply_transitions, _chunk_plan,
-                            _decode_waveform, _fix_backing_edges, parse_segments)
+from .accompaniment import (_abc_key, _abc_nominal_seconds, _aligned_offsets, _apply_tension_gain,
+                            _apply_transitions, _assemble_timeline, _append_head_bars, _bar_frames,
+                            _chunk_plan, _decode_waveform, _downbeat_offsets, _fix_backing_edges,
+                            _inherit_overlap_codes, _meter_of, _prepend_tail_bars, _rms, _sdedit_sigmas,
+                            _split_abc_voices, parse_segments)
 from .duck_mix import duck_waveforms
-from .score import prepare_clip
+from .score import open_score, prepare_clip
 
 FPS = 25
 VOICES = ("Vocal", "Ins")
@@ -363,3 +366,234 @@ def render_seamless(clip, model, vae, audio, segments, seed, steps, keyscale, bl
     mix = duck_waveforms(voice, rate, wave, 48000, music_gain_db, voice_gain_db, duck_depth, normalize=True)
     return ({"waveform": mix.float(), "sample_rate": rate}, mix.shape[-1] / rate,
             {"waveform": wave.contiguous(), "sample_rate": 48000}, score)
+
+
+# ---------------------------------------------------------------------------
+# "chunked_seamless": per-segment codes (distinct moods, like chunked) joined by
+# auto-generated transition bridges (like seamless) and welded. Each segment keeps
+# its own ABC fragment and its own music codes, so the segments sound different;
+# at every boundary the LM writes a short bridge that both sides play verbatim, so
+# the joins are seamless. Rendered per segment, overlap-added on one timeline and
+# welded in one partial-denoise pass.
+# ---------------------------------------------------------------------------
+
+def _abc_metre_length(fragment):
+    """(M: token, L: token) from an ABC fragment header; defaults 4/4 and 1/16."""
+    metre = re.search(r"^M:\s*(\S+)", fragment, re.M)
+    length = re.search(r"^L:\s*(\S+)", fragment, re.M)
+    return (metre.group(1) if metre else "4/4", length.group(1) if length else "1/16")
+
+
+def _parse_voiced_bars(text, voices):
+    """Complete bars per voice from the LM's bridge continuation (voice-name aware)."""
+    buffers = {v: "" for v in voices}
+    current = voices[0]
+    for line in text.split("</abc>")[0].splitlines():
+        line = line.strip()
+        marker = re.match(r"V:\s*(\w+)\s*$", line)
+        if marker:
+            current = marker[1]
+            continue
+        if not line or line.startswith("%") or re.match(r"[A-Za-z]:", line):
+            continue
+        if current in buffers:
+            buffers[current] += line
+    bars = {}
+    for voice, body in buffers.items():
+        bars[voice] = []
+        for piece in body.split("|")[:-1]:
+            piece = piece.strip(" ]:")
+            if not piece:
+                continue
+            rest = re.fullmatch(r"Z(\d*)", piece)
+            bars[voice] += ["Z"] * int(rest[1] or 1) if rest else [piece]
+    return bars
+
+
+def _bridge_block(bars, changes, voices):
+    """Voice markers + changes + bars, for feeding a bridge continuation back to the LM."""
+    lines = []
+    for v in voices:
+        lines += [f"V: {v}", *changes, "|".join(bars[v]) + "|"]
+    return "\n".join(lines) + "\n"
+
+
+def _bridge_bars(lm, tokens, changes, header, voices, seed):
+    """BRIDGE_BARS bars of transition for the incoming segment; returns {voice: [bars]}.
+    Rests pad any bars the LM fails to write."""
+    lines = []
+    for v in voices:
+        lines.append(f"V: {v}")
+        lines += changes
+    head = "\n".join(lines) + "\n"
+    plan, _ = lm._plan(tokens)
+    prefix = tokens["chat"] + plan + "\n<abc>\n" + header + head
+    new = {v: [] for v in voices}
+    failures = attempt = 0
+    while min(len(new[v]) for v in voices) < BRIDGE_BARS and failures < 3:
+        written = _bridge_block(new, changes, voices) if new[voices[0]] else ""
+        ids = lm._run_stage(tokens, prefix + (written or head), "abc", 1024, seed + 101 * attempt)
+        got = _parse_voiced_bars(tokens["tokenizer"].lm.decode(ids, skip_special_tokens=False), voices)
+        add = min(min(len(got[v]) for v in voices), BRIDGE_BARS - min(len(new[v]) for v in voices))
+        failures += not add
+        attempt += 1
+        for v in voices:
+            new[v] += got[v][:add]
+    missing = BRIDGE_BARS - min(len(new[v]) for v in voices)
+    if missing:
+        print(f"[ACE chunked-seamless] WARNING: bridge missing {missing} bar(s), padded with rests")
+    return {v: new[v] + ["Z"] * missing for v in voices}
+
+
+def _bridge_score(bars, bpm, voices, metre, length, key):
+    """The bridge as a standalone ABC score (voice markers + bars), so the chunked
+    join helpers can prepend/append it to a segment fragment."""
+    lines = ["X:1", f"M:{metre}", f"L:{length}", f"Q:1/4={bpm:g}", f"K:{key}"]
+    for v in voices:
+        lines.append(f"V: {v}")
+        lines.append("|".join(bars[v]) + "|")
+    return "\n".join(lines) + "\n"
+
+
+def _generate_bridges(clip, fragments, chunks, keys, sampling, seed):
+    """A BRIDGE_BARS-bar transition at every boundary, conditioned on the incoming
+    segment (its caption/plan and key/tempo changes) and written in that segment's
+    metre/voices. Returns {ci: ABC score} for ci in 1..n-1 (boundary ci-1 -> ci)."""
+    bridges = {}
+    if len(chunks) < 2:
+        return bridges
+    first = clip.tokenize(chunks[0]["caption"], lyrics="[Instrumental]", duration=1.0, seed=seed,
+                          plan=_chunk_plan(chunks[0], keys[0]), use_abc=True, abc="",
+                          sampling=sampling, loop_depth=1)
+    lm, lm_device = prepare_clip(clip, first)
+    for ci in range(1, len(chunks)):
+        chunk = chunks[ci]
+        voices = _split_abc_voices(fragments[ci])[1] or list(VOICES)
+        changes = []
+        if keys[ci] != keys[ci - 1]:
+            changes.append(f"K:{_abc_key(keys[ci])}")
+        if chunk["bpm"] != chunks[ci - 1]["bpm"]:
+            changes.append(f"Q:1/4={chunk['bpm']:g}")
+        tokens = clip.tokenize(chunk["caption"], lyrics="[Instrumental]",
+                               duration=chunk["end"] - chunk["start"], seed=seed + ci,
+                               plan=_chunk_plan(chunk, keys[ci]), use_abc=True, abc="",
+                               sampling=sampling, loop_depth=1)
+        metre, length = _abc_metre_length(fragments[ci])
+        key = _abc_key(keys[ci])
+        header = f"X:1\nM:{metre}\nL:{length}\nQ:1/4={chunk['bpm']:g}\nK:{key}\n"
+        with torch.inference_mode(), mm.cuda_device_context(lm_device):
+            bars = _bridge_bars(lm, tokens, changes, header, voices, seed + 500 * ci)
+        bridges[ci] = _bridge_score(bars, chunk["bpm"], voices, metre, length, key)
+        print(f"[ACE chunked-seamless] bridge {ci}: {BRIDGE_BARS} bars at boundary {ci} ({len(voices)} voices)")
+    return bridges
+
+
+def render_chunked_seamless(clip, model, vae, audio, segments, seed, steps, keyscale, blend_strength,
+                            blend_seconds, overlap_curve, window, music_gain_db, duck_depth, voice_gain_db,
+                            transition, candidates):
+    voice = audio["waveform"]
+    voice = voice[None] if voice.ndim == 2 else voice
+    rate = audio["sample_rate"]
+    total = voice.shape[-1] / rate
+    chunks = parse_segments(segments, total)
+    device = mm.get_torch_device()
+    gen_rate = 48000
+    sampling = flash_sampling({}, "plan", "abc", "music")
+    keys = [c.get("keyscale") or keyscale for c in chunks]
+
+    # 1) One ABC fragment per segment, each from its own caption -> distinct moods.
+    fragments = []
+    for ci, chunk in enumerate(chunks):
+        seg_key = keys[ci]
+        duration = chunk["end"] - chunk["start"]
+        tokens = clip.tokenize(chunk["caption"], lyrics="[Instrumental]", duration=duration,
+                               seed=seed + ci, plan=_chunk_plan(chunk, seg_key),
+                               use_abc=True, abc="", sampling=sampling, loop_depth=1)
+        lm, lm_device = prepare_clip(clip, tokens)
+        abc_limit = max(1024, min(4096, int(768 + duration * 36)))
+        with torch.inference_mode(), mm.cuda_device_context(lm_device):
+            plan_str, _meta = lm._plan(tokens)
+            score = lm._abc(tokens, plan_str, abc_limit)
+        try:
+            cleaned = open_score(score)
+        except Exception as exc:
+            raise ValueError(f"Segment {ci + 1}: LM did not produce a usable ABC score: {exc}") from exc
+        fragments.append(cleaned)
+        _bars, _nominal = _abc_nominal_seconds(cleaned)
+        print(f"[ACE chunked-seamless] segment {ci + 1}: ABC bars={_bars} nominal={_nominal:.1f}s (plan {duration:.1f}s)")
+
+    # 2) A transition bridge at every boundary (seamless join notation).
+    bridges = _generate_bridges(clip, fragments, chunks, keys, sampling, seed)
+
+    # 3) Encode per segment: each opens with its incoming bridge and ends with its
+    #    outgoing bridge, so both sides of a join play identical notation; the codes
+    #    inherit across the shared head. Per-segment codes keep the moods distinct.
+    enc_conds, offsets = [], []
+    for ci, chunk in enumerate(chunks):
+        seg_key = keys[ci]
+        head_frames = int(round(BRIDGE_BARS * _bar_frames(chunk["bpm"], _meter_of(bridges[ci])))) if ci in bridges else 0
+        ext_frames = int(round(BRIDGE_BARS * _bar_frames(chunk["bpm"], _meter_of(bridges[ci + 1])))) if (ci + 1) in bridges else 0
+        head_seconds, ext_seconds = head_frames / FPS, ext_frames / FPS
+        abc_i = fragments[ci]
+        if ci in bridges:
+            abc_i = _prepend_tail_bars(abc_i, bridges[ci], BRIDGE_BARS)
+        if (ci + 1) in bridges:
+            abc_i = _append_head_bars(abc_i, bridges[ci + 1], BRIDGE_BARS)
+        pos_sec = chunk["start"] - head_seconds
+        render_duration = chunk["end"] - pos_sec + ext_seconds
+        offset = int(round(pos_sec * FPS))
+        tokens = clip.tokenize(chunk["caption"], lyrics="[Instrumental]", duration=render_duration,
+                               seed=seed + ci, plan=_chunk_plan(chunk, seg_key, duration=render_duration),
+                               use_abc=True, abc=abc_i, sampling=sampling, loop_depth=2)
+        with torch.inference_mode():
+            cond = clip.encode_from_tokens_scheduled(tokens)
+        if enc_conds and head_frames > 0:
+            prev_codes = enc_conds[-1][0][1]["audio_codes"]
+            cond[0][1]["audio_codes"] = _inherit_overlap_codes(prev_codes, cond[0][1]["audio_codes"], head_frames)
+        enc_conds.append(cond)
+        offsets.append(offset)
+
+    # 4) Render each segment from its own conditioning (per-segment codes).
+    latents = []
+    for ci, cond in enumerate(enc_conds):
+        frames = cond[0][1]["audio_codes"].shape[-1]
+        with torch.inference_mode():
+            latent = torch.zeros((1, 128, frames), device=device, dtype=torch.float32)
+            noise = comfy.sample.prepare_noise(latent, seed + ci)
+            sigmas = comfy.samplers.calculate_sigmas(model.get_model_object("model_sampling"), "simple", steps)
+            samples = comfy.sample.sample_custom(model, noise, 1.0, comfy.samplers.sampler_object("ab3"), sigmas,
+                                                 cond, [], latent, seed=seed + ci)
+        latents.append(samples.detach())
+
+    # 5) Assemble one timeline, align downbeats, weld the joins in one pass.
+    meters = [_meter_of(f) for f in fragments]
+    db_offsets = _downbeat_offsets(latents, offsets, chunks, meters)
+    aligned = _aligned_offsets(latents, db_offsets)
+    if aligned != db_offsets:
+        print(f"[ACE chunked-seamless] join alignment shifts (frames): {[a - o for a, o in zip(aligned, db_offsets)]}")
+    whole, cond_whole = _assemble_timeline(latents, enc_conds, aligned, curve=overlap_curve, seed=seed)
+    with torch.inference_mode():
+        sigmas = _sdedit_sigmas(model.get_model_object("model_sampling"), steps, blend_strength)
+        noise = comfy.sample.prepare_noise(whole, seed + 1000)
+        samples = comfy.sample.sample_custom(model, noise, 1.0, comfy.samplers.sampler_object("ab3"), sigmas,
+                                             cond_whole, [], whole, seed=seed + 1000)
+        decoded = _decode_waveform(vae.decode(samples))
+    seg = decoded[0].detach().float().cpu()
+    if seg.shape[0] == 1:
+        seg = seg.repeat(2, 1)
+    elif seg.shape[0] > 2:
+        seg = seg[:2]
+    timeline = torch.zeros(1, 2, int(round(total * gen_rate)), dtype=torch.float32)
+    piece = seg[:, :timeline.shape[-1]]
+    if piece.shape[1] < timeline.shape[-1]:
+        piece = torch.nn.functional.pad(piece, (0, timeline.shape[-1] - piece.shape[1]))
+    timeline[:, :, :piece.shape[1]] = piece
+    print(f"[ACE chunked-seamless] {len(chunks)} segment(s), {len(bridges)} bridge(s), backing rms={_rms(timeline):.4f}")
+    if transition != "none":
+        timeline = _apply_transitions(timeline, gen_rate, chunks, transition, seed)
+    timeline = _fix_backing_edges(timeline, gen_rate)
+    timeline = _apply_tension_gain(timeline, gen_rate, chunks)
+    mix = duck_waveforms(voice, rate, timeline, gen_rate, music_gain_db, voice_gain_db, duck_depth, normalize=True)
+    backing = {"waveform": timeline.contiguous().float(), "sample_rate": gen_rate}
+    return ({"waveform": mix.float(), "sample_rate": rate}, mix.shape[-1] / rate, backing,
+            "\n\n".join(fragments))

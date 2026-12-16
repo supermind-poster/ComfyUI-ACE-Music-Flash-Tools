@@ -316,6 +316,24 @@ assert _auto[2]["Ins"] == ["E F g a", "E F g a"], _auto[2]
 _manual = {2: {"Vocal": ["x"], "Ins": ["y"]}}
 assert {**_auto, **_manual}[2]["Vocal"] == ["x"]
 
+# --- chunked_seamless hybrid helpers (bridge bars + join integration) ---
+from pkg.nodes.seamless import _abc_metre_length, _parse_voiced_bars, _bridge_block, _bridge_score
+from pkg.nodes.accompaniment import _prepend_tail_bars, _append_head_bars
+assert _abc_metre_length("X:1\nM:3/4\nL:1/8\nK:Cm\nV: Vocal\nc2|c2|") == ("3/4", "1/8")
+assert _abc_metre_length("no header") == ("4/4", "1/16")
+_hb = _parse_voiced_bars("V: Lead\nA B|C D|\nV: Pad\nE F|G A|", ["Lead", "Pad"])
+assert _hb["Lead"] == ["A B", "C D"] and _hb["Pad"] == ["E F", "G A"], _hb
+_blk = _bridge_block({"Lead": ["A B", "C D"], "Pad": ["E F", "G A"]}, ["K:Am"], ["Lead", "Pad"])
+assert "V: Lead" in _blk and "K:Am" in _blk and "A B|C D|" in _blk, _blk
+_bridge = _bridge_score({"Lead": ["A B", "C D"], "Pad": ["E F", "G A"]}, 100.0, ["Lead", "Pad"], "4/4", "1/16", "C")
+assert "V: Lead" in _bridge and "K:C" in _bridge and "A B|C D|" in _bridge, _bridge
+# The bridge score must plug into the chunked join helpers (prepend head / append tail)
+_frag = "X:1\nM:4/4\nL:1/16\nK:Cm\nV: Lead\nE F G|A B c|\nV: Pad\nz4|z4|"
+_prep = _prepend_tail_bars(_frag, _bridge, 2)
+_app = _append_head_bars(_frag, _bridge, 2)
+assert "A B|C D|" in _prep, _prep
+assert "A B|C D|" in _app, _app
+
 # (former single-pass/unify mode tests removed with those modes)
 
 # --- Segment planner parsing (LLM output -> Accompaniment format) ---

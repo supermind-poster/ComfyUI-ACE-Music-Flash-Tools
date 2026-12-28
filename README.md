@@ -145,16 +145,6 @@ with the converter script (`convert_ace_flash_to_comfy.py`) shipped with the wei
 - The nodes use ComfyUI internals (`_plan`, `_run_stage`, `encode_token_weights`)
   and may need updates after ComfyUI changes.
 
-## Tests
-
-```sh
-COMFYUI_PATH=/path/to/ComfyUI python tests/test_nodes.py
-```
-
-The tests run the real ComfyUI text-encoder code with stub LM/towers (hum
-continuation, retake, section replacement, plan locking, score tools, mashups,
-latent mashup, audio mixing, lyric replacement, audio trimming).
-
 ## Licenses
 
 Pack code: GPL-3.0, like ComfyUI. Models have their own terms: ACE Music v1 Flash

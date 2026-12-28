@@ -3,3 +3,6 @@ __pycache__/
 # Audio examples are hosted on Hugging Face; local copies stay for optional
 # drag-and-drop upload through the GitHub web editor (inline player).
 assets/audio/
+
+# Local tests / test scripts (not published)
+tests/

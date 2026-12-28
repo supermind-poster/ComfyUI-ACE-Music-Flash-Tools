@@ -1,7 +1,19 @@
 [project]
 name = "comfyui-ace-flash-tools"
 version = "0.2.0"
-description = "Reference-aware nodes for ACE Music v1 Flash: hum continuation, covers, plan locks, score surgery, token editing, lyric replacement and mashups"
+description = "Reference-aware nodes for ACE Music v1 Flash: hum continuation, covers, plan locks, score surgery, token editing, lyric replacement and mashups."
 readme = "README.md"
 license = { file = "LICENSE" }
+requires-python = ">=3.10"
+classifiers = ["Operating System :: OS Independent"]
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/supermind-poster/ComfyUI-ACE-Music-Flash-Tools"
+Documentation = "https://github.com/supermind-poster/ComfyUI-ACE-Music-Flash-Tools/blob/main/README.md"
+"Bug Tracker" = "https://github.com/supermind-poster/ComfyUI-ACE-Music-Flash-Tools/issues"
+
+[tool.comfy]
+PublisherId = "supermind"
+DisplayName = "ACE Music Flash Tools"
+requires-comfyui = ">=0.48.0"

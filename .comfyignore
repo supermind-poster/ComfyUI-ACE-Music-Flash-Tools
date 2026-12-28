@@ -1,0 +1,8 @@
+# Left out of the Comfy Registry package: docs, media assets, tests, patches and CI files.
+assets/
+docs/
+tests/
+.github/
+*.patch
+__pycache__/
+*.pyc

@@ -6,11 +6,23 @@ Writes the Accompaniment node's segment list for you: it transcribes the
 voice with Qwen3-ASR, times every word with the forced aligner (optional),
 and a text LLM reads the timestamped transcript and splits it into mood
 segments by meaning and tension, answering directly in the
-`end_seconds;bpm;caption` format. The planner is instructed to keep one
-continuous score identity across all segments (same core instrumentation,
-tonal centre and motif in every caption, each caption naming what carries
-over from the previous segment, BPM moving gradually), so segments form one
-arc instead of disconnected mood islands.
+`end_seconds;bpm;keyscale;caption` format. The planner first analyses the
+scene in thinking — genre/setting/era, stakes, and per-beat tension
+intensity *and kind* (dread vs panic vs grief vs wonder…) — then derives
+the score palette from that scene's own world (its objects, technology,
+places and actions), so different scenes get different instrumentation
+instead of one generic string score. Continuity comes from a shared
+palette/motif, but every boundary must change at least two musical
+parameters (instrumentation, rhythm, register, density, dynamics,
+harmony), and filler phrases ("low pulsing strings", "deep drone",
+"driving ostinato", "triumphant resolution"…) are banned unless the text
+justifies that exact sound. Tempo is one home pulse for the whole scene:
+neighbouring segments keep the same BPM (tension is played by density and
+articulation, not by jumping numbers); a numeric change is allowed only
+at major act turns and only as an exact metric relation (half, double,
+2:3, 3:2). The parser additionally confines LLM tempo jumps to a ±10%
+corridor around the previous segment (exact metric snaps pass through),
+so a stray 90 → 128 → 80 plan comes out smoothed instead of jumpy.
 
 Backtest finding (measured on a 239 s Russian dialogue scene): Qwen3-ASR as a
 chat model ignores instructions and emits its ASR format, so planning is done
@@ -19,9 +31,12 @@ the weights are auto-detected) over the timestamped transcript, with an
 standard Generate Text pathway: the prompt goes through the model's own chat
 template with our system prompt (`clip.tokenize(..., system_prompt=..., thinking=...)`),
 sampled like core's Generate Text (temperature/top_k/top_p/min_p defaults).
-With `thinking` off the template closes thinking immediately (fast direct
-answer); with it on the model reasons first — slower, needs a larger
-`max_new_tokens`, noticeably better plans. Segment ends are normalised
+`thinking` defaults on: the scene analysis (genre, stakes, tension arc,
+palette derivation) happens in the thinking channel and only the segment
+lines are the final answer — with a direct answer the model pattern-matches
+to a generic template within a few tokens. Off closes thinking immediately
+(fast, generic); on needs a larger `max_new_tokens` (reasoning shares the
+budget; the node already floors it at 4096 when thinking). Segment ends are normalised
 (monotonic, last end = audio length, snapped to sentence boundaries) and
 captions get an "instrumental only, no vocals, no singing" suffix if missing.
 

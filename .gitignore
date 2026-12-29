@@ -6,3 +6,6 @@ assets/audio/
 
 # Local tests / test scripts (not published)
 tests/
+
+# Local development patch files (not published)
+*.patch

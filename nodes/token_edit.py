@@ -10,6 +10,8 @@ import torch
 from comfy.text_encoders import ace_music_flash as flash
 from comfy_extras.nodes_ace import flash_sampling
 
+from .flash_music import generate_music_stage
+
 MUSIC_DEFAULTS = {"music_temperature": 1.0, "music_top_k": 100, "music_top_p": 0.95,
                   "music_repetition_penalty": 1.2, "music_penalty_window": 50}
 
@@ -47,10 +49,14 @@ def edit_conditioning(clip, source, caption, lyrics, duration, original_seed, ed
         ids = tokenizer.encode(prefix, add_special_tokens=False).ids
         ids += [flash.MUSIC_START + code for code in kept]
         want = segment if segment is not None else max(1, total - len(kept))
-        new = model.lm.generate_stage(ids, want, "music", (edit_seed + 1) % (2 ** 64),
-                                      device, dtype, tokenizer,
-                                      tokens.get("sampling", {}).get("music"),
-                                      tokens.get("loop_depth", loop_depth))
+        # Fixed-length music stage: a stop token would otherwise shorten the
+        # continuation and shift the spliced suffix earlier than requested.
+        new = generate_music_stage(model.lm, ids, want, (edit_seed + 1) % (2 ** 64),
+                                   device, dtype, tokenizer,
+                                   tokens.get("sampling", {}).get("music"),
+                                   tokens.get("loop_depth", loop_depth))
+        if len(new) < want:
+            new = list(new) + [new[-1] if new else 0] * (want - len(new))
         return kept + new + suffix
 
     widgets = dict(MUSIC_DEFAULTS)

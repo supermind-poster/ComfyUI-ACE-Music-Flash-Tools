@@ -84,10 +84,10 @@ class AceFlashAlign:
             }
         }
 
-    DESCRIPTION = "Times a transcript against its audio with Qwen3-ForcedAligner and returns a timestamped transcript ('[start-end] sentence' lines) \\u2014 the timing backbone for segment planning (e.g. feeding a Generate Text node that writes Accompaniment segments). Without a working aligner, sentence starts are estimated by word proportion."
+    DESCRIPTION = "Times a transcript against its audio with Qwen3-ForcedAligner and returns a numbered timestamped transcript ('[#n start-end] sentence' lines) \\u2014 the timing backbone for segment planning (e.g. feeding a Generate Text node that writes Accompaniment segments by copying sentence-end timestamps). Without a working aligner, sentence starts are estimated by word proportion and are only approximate."
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("transcript",)
-    OUTPUT_TOOLTIPS = ("Timestamped transcript: one '[start-end] sentence' line per sentence, ready to feed a planner/Generate Text prompt.",)
+    OUTPUT_TOOLTIPS = ("Timestamped transcript: one '[#n start-end] sentence' line per sentence, ready to feed a planner/Generate Text prompt.",)
     FUNCTION = "run"
     CATEGORY = "audio/ace_music_flash"
 

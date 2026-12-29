@@ -1,7 +1,9 @@
 """ComfyUI-ACE-Flash-Tools: extra nodes for ACE Music v1 Flash."""
+from .nodes import anchor_server  # registers the tile-UI upload/preview routes
 from .nodes.accompaniment import AceFlashAccompaniment
 from .nodes.audio_mix import AceFlashAudioMix
 from .nodes.audio_trim import AceFlashAudioTrim
+from .nodes.create_anchors import AceFlashCreateAnchors
 from .nodes.duck_mix import AceFlashDuckMix
 from .nodes.cover import AceFlashCoverPrep
 from .nodes.hum_continue import AceFlashHumContinue
@@ -29,6 +31,7 @@ NODE_CLASS_MAPPINGS = {
     "AceFlashAudioMix": AceFlashAudioMix,
     "AceFlashDuckMix": AceFlashDuckMix,
     "AceFlashAccompaniment": AceFlashAccompaniment,
+    "AceFlashCreateAnchors": AceFlashCreateAnchors,
     "AceFlashSegmentPlanner": AceFlashSegmentPlanner,
     "AceFlashQwen3ASRLoader": AceFlashQwen3ASRLoader,
     "AceFlashQwen3ASRTranscribe": AceFlashQwen3ASRTranscribe,
@@ -48,8 +51,11 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "AceFlashAudioMix": "ACE Music Flash Mix Two Audios",
     "AceFlashDuckMix": "ACE Music Flash Duck Mix (voice sidechain)",
     "AceFlashAccompaniment": "ACE Music Flash Accompaniment (ABC-continuous backing)",
+    "AceFlashCreateAnchors": "ACE Music Flash Create Anchors (seamless bridges)",
     "AceFlashSegmentPlanner": "ACE Music Flash Segment Planner (LLM mood segmentation)",
     "AceFlashQwen3ASRLoader": "ACE Music Flash Qwen3-ASR Loader",
     "AceFlashQwen3ASRTranscribe": "ACE Music Flash Qwen3-ASR Transcribe",
     "AceFlashAlign": "ACE Music Flash Align Transcript",
 }
+
+WEB_DIRECTORY = "./web"
